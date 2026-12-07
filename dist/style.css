@@ -10,3 +10,46 @@ nav{grid-template-columns:repeat(5,1fr)}.guide-link,.glossLink a,.dictionary a{c
 @media(min-width:781px){nav{grid-template-columns:repeat(4,minmax(0,1fr))}}.checkpointPlot{width:100%;display:block}#ckTrain:disabled,#ckOne:disabled{opacity:.5;cursor:default}
 .modelchoice{display:flex;gap:8px;margin:12px 0}.modelchoice a{display:inline-flex;align-items:center;min-height:44px;padding:4px 12px;color:var(--eooo-foreground);border:1px solid var(--eooo-border-strong);text-decoration:none}.modelchoice a[aria-current=true]{border-bottom:3px solid var(--eooo-accent);font-weight:bold}aside .equation,aside .vec span{background:var(--eooo-dark-surface);color:var(--eooo-dark-foreground)}aside .vec small{color:var(--eooo-dark-secondary)}aside .numberwrap{max-height:270px}aside .numtable th,aside .numtable td{border-color:var(--eooo-dark-border)}
 .modelchoice{flex-wrap:wrap}.gradientRow{display:grid;grid-template-columns:minmax(65px,.9fr) minmax(50px,1.4fr) minmax(74px,.8fr);align-items:center;gap:8px;font:14px/1.5 ui-monospace,monospace;padding:4px 0}.gradientRow b{text-align:right}.gradientRow i{height:16px;position:relative;background:linear-gradient(to right,transparent 49.5%,var(--eooo-dark-secondary) 49.5% 50.5%,transparent 50.5%)}.gradientRow i:after{content:'';position:absolute;left:var(--left);width:var(--span);top:4px;height:8px;background:var(--eooo-paper)}.gradientRow:last-child i:after{background:var(--eooo-signal)}
+
+.lessonStart {
+  display: inline-block;
+  margin-top: 1.25rem;
+  padding: .8rem 1.2rem;
+  border-radius: var(--eooo-radius);
+  background: var(--eooo-foreground);
+  color: var(--eooo-background);
+  font-weight: 700;
+  text-decoration: none;
+}
+.lessonStart:hover { text-decoration: underline; }
+.learningRoute {
+  border-top: 1px solid var(--eooo-border-strong);
+  padding: 1.25rem 0 2rem;
+}
+.learningRoute h2 {
+  margin: 0 0 1.25rem;
+  font: normal 31px/1.1 Georgia, serif;
+  letter-spacing: -.04em;
+}
+.learningRoute ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1.4rem 2rem;
+  margin: 0;
+  padding: 0;
+}
+.learningRoute li { margin-left: 1.65rem; padding-left: .15rem; }
+.learningRoute li::marker { color: var(--eooo-accent); font-family: ui-monospace, monospace; }
+.learningRoute a {
+  color: var(--eooo-foreground);
+  font-weight: 650;
+  text-underline-offset: .2em;
+}
+.learningRoute p { margin: .35rem 0 0; color: var(--eooo-secondary); }
+.learningRoute .assessment { display: inline-block; margin-top: .5rem; color: var(--eooo-accent); }
+.routeFinal {
+  margin-top: 1.5rem;
+  padding: 1rem 1.25rem;
+  border-left: 3px solid var(--eooo-accent);
+  background: var(--eooo-surface);
+}
