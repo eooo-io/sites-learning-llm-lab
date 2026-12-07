@@ -11,9 +11,10 @@ function inspect(){
   const x=i=>35+i*460/end,y=n=>130-110*n/max;
   el('curves').innerHTML='<p>Validation loss in nats · A solid · B dashed · lower is better</p><svg viewBox="0 0 520 155" role="img" aria-label="Validation loss for both recipes over the recorded epochs"><path d="M35 20v110h460" stroke="var(--eooo-muted)" fill="none"/><g font-size="12" fill="var(--eooo-secondary)"><text x="9" y="24">'+max+'</text><text x="9" y="132">0</text><text x="35" y="148">0</text><text x="230" y="148">Epoch</text><text x="480" y="148">'+(frames.length-1)+'</text></g>'+[0,1].map(i=>'<polyline fill="none" stroke="'+(i?'var(--eooo-accent)':'var(--eooo-foreground)')+'" stroke-width="2.5" stroke-dasharray="'+(i?'6 4':'none')+'" points="'+frames.map((pair,j)=>x(j)+','+y(pair[i].val)).join(' ')+'"/>').join('')+'<path d="M'+x(epoch)+' 10v120" stroke="var(--eooo-muted)" stroke-dasharray="2 3"/></svg>';
   el('selected').textContent='Selected: recipe '+['A','B'][arm]+', epoch '+epoch+', validation loss '+fmt(f.val)+' nats.';
-  el('lock').disabled=!finished||locked||!el('reason').value.trim();
+  el('lock').disabled=!finished||locked||!el('reason').value.trim()||(finalMode&&(!el('comparison').value||!el('testMeaning').value));
 }
 function clearRun(){
+  if(finalMode){for(const id of ['comparison','testMeaning']){el(id).disabled=false;el(id).value=''}}
   if(worker)worker.terminate();worker=null;frames=[];report=null;locked=false;finished=false;
   for(const id of ['history','choice','generation','reset'])el(id).hidden=true;
   for(const id of ['corpus','epochs','rateA','rateB','start','reason','arm','scrub','hypothesis'])el(id).disabled=false;
@@ -23,7 +24,9 @@ function clearRun(){
 el('reset').onclick=clearRun;
 el('settings').onsubmit=e=>{
   e.preventDefault();if(worker)return;
-  config={seed:17,corpus:el('corpus').value,epochs:+el('epochs').value,rates:[+el('rateA').value,+el('rateB').value],hypothesis:el('hypothesis').value};
+  if(finalMode&&el('rateA').value===el('rateB').value){el('progress').textContent='Choose different learning rates for the final challenge.';return}
+  if(finalMode&&!el('hypothesis').value.trim()){el('progress').textContent='Record a prediction before training.';return}
+  config={seed:finalMode?crypto.getRandomValues(new Uint32Array(1))[0]:17,corpus:el('corpus').value,epochs:+el('epochs').value,rates:[+el('rateA').value,+el('rateB').value],hypothesis:el('hypothesis').value};
   for(const id of ['corpus','epochs','rateA','rateB','start','hypothesis'])el(id).disabled=true;
   el('reset').hidden=false;el('progress').textContent='Initializing random weights…';
   function failed(message){clearRun();el('progress').textContent='Training stopped. '+message}
@@ -40,6 +43,7 @@ el('settings').onsubmit=e=>{
     else if(data.type==='decision'){
       const d=data.decision;report={...data.report,history:frames};
       el('decision').textContent='Reserved test loss: '+fmt(d.testLoss)+' nats on '+d.testTokens+' next-token targets from four unseen sentences. Your recorded decision: '+d.reason;
+      if(finalMode)gradeFinal(d);
       el('generation').hidden=false;
     }else if(data.type==='sample')el('sampleText').textContent=data.text;
     else if(data.type==='error')failed(data.message);
@@ -50,6 +54,7 @@ el('arm').onchange=el('scrub').oninput=el('reason').oninput=inspect;
 el('lock').onclick=()=>{
   if(locked||!finished||!el('reason').value.trim())return;
   locked=true;for(const id of ['arm','scrub','reason','lock'])el(id).disabled=true;
+  if(finalMode){el('comparison').disabled=true;el('testMeaning').disabled=true}
   worker.postMessage({type:'decide',...selection(),reason:el('reason').value.trim()});
 };
 el('sample').onclick=()=>worker.postMessage({type:'generate',animal:el('animal').value,seed:crypto.getRandomValues(new Uint32Array(1))[0]});
@@ -58,3 +63,5 @@ el('download').onclick=()=>{
   const url=URL.createObjectURL(new Blob([JSON.stringify(report)],{type:'application/json'})), link=document.createElement('a');
   link.href=url;link.download='llm-lab-run.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
+
+if(finalMode)setupFinal();

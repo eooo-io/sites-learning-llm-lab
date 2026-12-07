@@ -20,6 +20,12 @@ python dist/replay_run.py llm-lab-run.json
 
 The script checks the initial prediction, a four-target SGD step, the selected weights’ prediction, and test loss.
 
+## Check your understanding
+
+[Three optional knowledge checks](https://llm.eoooio.chatgpt.site/checks.html) cover tokens and loss, validation and context, and gradient updates. Commit to a prediction, record confidence, open the relevant experiment, and try a changed condition. Progress and retry scores stay in the browser.
+
+The [practical final](https://llm.eoooio.chatgpt.site/capstone.html?final=1) trains two recipes from a fresh shared initialization. It awards points for checkpoint selection, reading validation evidence, and interpreting held-out results. Your initial hypothesis and written rationale are saved for reflection.
+
 ## A two-minute experiment
 
 1. Open the [transformer explorer](https://llm.eoooio.chatgpt.site/#layers) and follow **gate** in *the dog near the gate*.
