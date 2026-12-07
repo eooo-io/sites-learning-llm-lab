@@ -41,13 +41,17 @@ function setupTrainingStep() {
     const baseline='<p class="meta">BASELINE · EPOCH '+model.epoch+'</p><p class="generated">'+esc(model.vocab[input])+' → '+w+'</p>';
     if(!revealed){
       result.innerHTML=baseline+'<p class="note">Target probability <b>'+pct(u.before[target])+'</b> · pair loss <b>'+f(u.lossBefore)+'</b> nats.</p>'+
-      '<table class="compare"><thead><tr><th>Candidate</th><th>Score</th><th>Probability</th></tr></thead><tbody>'+scores.map((z,i)=>'<tr><th>'+esc(model.vocab[i])+'</th><td>'+f(z)+'</td><td>'+pct(u.before[i])+'</td></tr>').join('')+'</tbody></table><p class="note">Choose Update once to reveal the gradient and check your predictions.</p>';
+      '<table class="compare"><thead><tr><th>Candidate</th><th>Score</th><th>Probability</th></tr></thead><tbody>'+scores.map((z,i)=>'<tr><th>'+esc(model.vocab[i])+'</th><td>'+f(z)+'</td><td>'+pct(u.before[i])+'</td></tr>').join('')+'</tbody></table><p class="note">The score is an adjustable number. Softmax turns the whole row of scores into chances that add up to 100%. Loss measures surprise at the target: the smaller its chance, the larger the loss. Choose Update once and compare the target’s chance and loss.</p>';
       return;
     }
     // Keep the last applied rate on screen while the slider stages the next replay.
     const applied=Array.from(trials.values()).at(-1);
     const {rate:used,update:v}=applied;
     const directions=v.afterScores.map((z,i)=>z>scores[i]?'Up':z<scores[i]?'Down':'Steady');
+    const targetGradient = v.gradient[target];
+    const reading = used === 0
+      ? 'At rate zero the scores stay fixed. The gradient still tells you which way loss would change.'
+      : 'The target gradient is '+f(targetGradient)+'. Subtracting the learning rate times this value raises the target score. Compare its probability and loss above.';
     const answered=guesses.filter(Boolean).length;
     const correct=guesses.filter((g,i)=>g===directions[i]).length;
     const perToken=scores.map((z,i)=>{
@@ -55,7 +59,7 @@ function setupTrainingStep() {
       return '<tr><th scope="row">'+esc(model.vocab[i])+'</th><td>'+f(v.gradient[i])+'</td><td>'+f(z)+' → '+f(v.afterScores[i])+'</td><td>'+pct(v.before[i])+' → '+pct(v.after[i])+'</td><td>'+direction+(guess?' · '+(guess===direction?'correct':'guessed '+guess.toLowerCase()):'')+'</td></tr>';
     }).join('');
     result.innerHTML=baseline+'<p class="meta">APPLIED LEARNING RATE '+used.toFixed(2)+'</p><p class="note">Target probability <b>'+pct(v.before[target])+' → '+pct(v.after[target])+'</b><br>Pair loss <b>'+f(v.lossBefore)+' → '+f(v.lossAfter)+'</b> nats</p>'+
-      '<p class="note">'+(answered?correct+' of '+answered+' predicted directions correct.':'No directions predicted for this pair.')+'</p>'+
+      '<p class="note">'+reading+'</p><p class="note">'+(answered?correct+' of '+answered+' predicted directions correct.':'No directions predicted for this pair.')+'</p>'+
       '<div class="sgdScroll" tabindex="0" aria-label="Score changes by candidate"><table class="compare"><thead><tr><th>Candidate</th><th>Gradient</th><th>Score</th><th>Probability</th><th>Direction</th></tr></thead><tbody>'+perToken+'</tbody></table></div>'+
       '<details><summary>How this update works</summary><p>For each candidate, the gradient is its starting probability minus its target label (1 for “'+w+'”, 0 for the others). Subtract learning rate × gradient from the starting score. Softmax converts the updated scores to probabilities. Pair loss is −ln(target probability).</p><p>Only the score row for “'+esc(model.vocab[input])+'” participates. This experiment uses one example with no regularization. Its loss measures that example alone.</p></details>'+
       '<h3>Replay comparison</h3><table class="compare"><thead><tr><th>Rate</th><th>P('+w+')</th><th>Pair loss</th></tr></thead><tbody>'+[...trials.values()].map(t=>'<tr><th>'+t.rate.toFixed(2)+'</th><td>'+pct(t.update.after[target])+'</td><td>'+f(t.update.lossAfter)+'</td></tr>').join('')+'</tbody></table>';
