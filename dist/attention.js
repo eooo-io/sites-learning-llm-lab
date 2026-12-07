@@ -15,7 +15,8 @@ function attend(tokens,position){
 }
 function setupAttention(){
   const s=attentionDemo;
-  $('controls').innerHTML='<label for="sentence">Original sentence</label><textarea id="sentence" maxlength="300" rows="2"></textarea><label>Inspect a position</label><div id="positions" class="positions"></div><div class="row"><div><label for="earlier">Earlier token</label><select id="earlier"></select></div><div><label for="replacement">Replace with</label><input id="replacement" type="text" maxlength="50"></div></div><p class="hint" id="editHelp"></p><button id="openTrace" class="btn">Trace this prediction</button><details><summary>Model vocabulary and setup</summary><p>A single attention head learned from 48 synthetic sentences about eight animals. It predicts words from this vocabulary. Unseen inputs share a zero vector, so two unfamiliar words behave alike.</p><p id="vocabulary"></p><p>The head compares query and key vectors, adds a small recency bias, and applies softmax. It averages value vectors using those weights, then projects the result to vocabulary scores.</p></details>';
+  $('controls').innerHTML='<label for="sentence">Original sentence</label><textarea id="sentence" maxlength="300" rows="2"></textarea><label>Inspect a position</label><div id="positions" class="positions"></div><div class="row"><div><label for="earlier">Earlier token</label><select id="earlier"></select></div><div><label for="replacement">Replace with</label><input id="replacement" type="text" maxlength="50"></div></div><p class="hint" id="editHelp"></p><button id="openTrace" class="btn">Trace this prediction</button><button id="openDecoder" class="btn secondary">Explore transformer layers</button><details><summary>Model vocabulary and setup</summary><p>A single attention head learned from 48 synthetic sentences about eight animals. It predicts words from this vocabulary. Unseen inputs share a zero vector, so two unfamiliar words behave alike.</p><p id="vocabulary"></p><p>The head compares query and key vectors, adds a small recency bias, and applies softmax. It averages value vectors using those weights, then projects the result to vocabulary scores.</p></details>';
+  $('openDecoder').onclick=()=>{const diagram=$('trace').querySelector('.fullModel');diagram.open=true;diagram.scrollIntoView({block:'start'});diagram.querySelector('summary').focus({preventScroll:true})};
   $('openTrace').onclick=()=>{$('traceTitle').focus();$('trace').scrollIntoView({block:'start'})};
   $('vocabulary').textContent=head.vocab.slice(1).join(' · ');
   $('sentence').value=s.sentence;$('replacement').value=s.replacement;
@@ -36,7 +37,7 @@ function syncAttention(){
 function attentionOutput(){
   const s=attentionDemo,words=tokenize(s.sentence),p=s.selected,repl=tokenize(s.replacement);
   $('editHelp').textContent=p===0?'Select a later token to compare an earlier edit.':'Only the text through the selected position can affect its forecast.';
-  $('openTrace').disabled=!words.length||(p>0&&repl.length!==1);
+  $('openDecoder').disabled=$('openTrace').disabled=!words.length||(p>0&&repl.length!==1);
   $('trace').hidden=$('openTrace').disabled;
   if(!words.length){$('result').textContent='Type a sentence to inspect its predictions.';return}
   if(p>0&&repl.length!==1){$('result').textContent='Enter one replacement token to compare the forecasts.';return}

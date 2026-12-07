@@ -55,8 +55,11 @@ function showTrace(before,after){
     '<div class="traceGrid"><figure><figcaption>Single-head network</figcaption>'+headDiagram(r,s.source,s.step)+'<p>One source branch is expanded here. Every visible position contributes to the context vector. The highlighted operation matches the current step.</p></figure>'+
     '<div class="calculation"><div class="eyebrow">STEP '+(s.step+1)+' OF 5</div><h3>'+traceSteps[s.step]+'</h3>'+stepContent(r,s.source)+'<p class="rounding">Readouts are rounded. The model uses the unrounded values.</p></div></div>'+
     '<div class="tracePager"><button id="tracePrev" class="btn secondary" '+(s.step===0?'disabled':'')+'>Previous step</button><button id="traceNext" class="btn" '+(s.step===4?'disabled':'')+'>Next step</button></div>';
-  host.insertAdjacentHTML('beforeend','<details class="fullModel"><summary>See the hidden layers of a full decoder transformer</summary><p>This schematic shows a common pre-normalization decoder. The calculations above come from the smaller single-head network.</p><div class="layerMap"><div><strong>Input</strong><span>Token IDs → token embeddings</span></div><div class="stack"><strong>Hidden layers · repeat for each block</strong><span>Normalize → causal multi-head attention → add the residual input</span><span>Normalize → feed-forward network → add the residual input</span><small>Each block passes one updated hidden vector per position to the next block. Positional information enters through embeddings or the attention computation, depending on the architecture.</small></div><div><strong>Output</strong><span>Final normalization → vocabulary projection → logits → softmax</span></div></div></details>');
-  host.querySelector('.fullModel').open=Boolean(expanded);
+  host.insertAdjacentHTML('beforeend','<details class="fullModel"><summary>Explore the hidden layers of a full decoder transformer</summary><div id="decoderLab"></div></details>');
+  const diagram=host.querySelector('.fullModel');
+  diagram.open=Boolean(expanded);
+  if(diagram.open)drawDecoder(r.visible,s.edited);
+  diagram.ontoggle=()=>{if(diagram.isConnected && diagram.open)drawDecoder(r.visible,s.edited)};
   $('traceRun').value=s.edited?'edited':'original';$('traceSource').value=String(s.source);
   $('traceRun').onchange=e=>{s.edited=e.target.value==='edited';refresh('traceRun')};
   $('traceSource').onchange=e=>{s.source=+e.target.value;refresh('traceSource')};

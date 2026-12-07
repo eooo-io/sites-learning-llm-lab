@@ -68,5 +68,10 @@ function drawArt(){
  g.globalAlpha=1;
 }
 $('mode').onclick=()=>{const dark=document.documentElement.classList.toggle('dark');$('mode').setAttribute('aria-pressed',String(dark));drawArt()};
-function route(){stage=Math.max(0,names.indexOf(location.hash.slice(1)));render()}
+function route(){
+  const layers=location.hash==='#layers';
+  stage=Math.max(0,names.indexOf(layers?'attention':location.hash.slice(1)));
+  render();
+  if(layers)$('openDecoder').click();
+}
 window.addEventListener('hashchange',route);new ResizeObserver(drawArt).observe($('art'));route();
