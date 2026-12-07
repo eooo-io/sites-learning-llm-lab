@@ -1,2 +1,51 @@
-# sites-learning-llm-lab
-A site to demonstrate and teach the fundamentals of LLM training.
+# LLM Lab
+
+[![LLM Lab. Inside the language model. A hand-drawn-style signal runs from input through transformation to output.](docs/assets/llm-lab-banner.svg)](https://llm.eoooio.chatgpt.site)
+
+**What happens to a prediction when you change one word, one weight, or one training setting?** LLM Lab is an interactive field guide where you can test those questions in your browser. Train a tiny language model from scratch, then look inside two pretrained models to see where context enters a prediction.
+
+[Open the lab](https://llm.eoooio.chatgpt.site) · [Explore the transformer](https://llm.eoooio.chatgpt.site/#layers) · [Search the glossary](https://llm.eoooio.chatgpt.site/glossary.html)
+
+## A two-minute experiment
+
+1. Open the [transformer explorer](https://llm.eoooio.chatgpt.site/#layers) and follow **gate** in *the dog near the gate*.
+2. At **Input embedding**, switch **Sentence version** from *Original* to *Edited*. The earlier word changes from *dog* to *cat*. The eight numbers for *gate* stay the same.
+3. Select **Self-attention** in the first block and switch versions again. Compare the update that each sentence adds to *gate*. Then choose **Next-token forecast** to see the leading prediction move from *barks* to *purrs*.
+
+## What you can change
+
+| Experiment | Try it |
+| --- | --- |
+| [Tokenize](https://llm.eoooio.chatgpt.site/#tokenize) and [build pairs](https://llm.eoooio.chatgpt.site/#pairs) | Edit the practice sentences. Follow one repeated token ID into the examples used for next-token training. |
+| [Train](https://llm.eoooio.chatgpt.site/#train) | Train for 25 epochs, reset, then repeat with L2 regularization at 0.20. Compare the practice and held-out loss curves. |
+| [Generate](https://llm.eoooio.chatgpt.site/#generate) | Sample from your trained bigram model. Change the temperature and watch the probability distribution shift. |
+| [Inspect attention](https://llm.eoooio.chatgpt.site/#attention) | Click a word, replace an earlier word, and trace the query, keys, values, and attention weights behind the forecast. |
+| [Follow the hidden layers](https://llm.eoooio.chatgpt.site/#layers) | Track one position through two decoder blocks. Inspect both attention heads, the feed-forward updates, and the final logits. |
+
+The first four modules share a trainable **bigram model**. The attention inspector and transformer explorer use **separate pretrained models**, both fitted to 48 synthetic animal sentences. Their deliberately small vocabulary makes it practical to inspect every vector. The [glossary](https://llm.eoooio.chatgpt.site/glossary.html) connects 82 terms to the experiments.
+
+## Run locally
+
+From the repository root, start a static server with Python 3.
+
+```sh
+python3 -m http.server 8000 --directory dist
+```
+
+Open [localhost:8000](http://localhost:8000). The browser runs the experiments using vanilla JavaScript and the bundled weights. It needs no API key, build step, or model download.
+
+## Explore the source
+
+| Start here | What it contains |
+| --- | --- |
+| [model.js](dist/model.js) | Tokenization, bigram gradients, regularization, and loss measurement. |
+| [attention.js](dist/attention.js) and [trace.js](dist/trace.js) | The single-head forward pass and the arithmetic shown by the inspector. |
+| [decoder.js](dist/decoder.js) and [layers.js](dist/layers.js) | The two-block decoder and its per-position hidden-state visualizations. |
+| [Training scripts](scripts/) | The synthetic corpus and NumPy implementations that produce both sets of bundled weights. |
+
+To retrain the two pretrained models, use a Python environment with NumPy installed and run the commands below from the repository root. They overwrite [head.js](dist/head.js) and [decoder-weights.js](dist/decoder-weights.js), respectively.
+
+```sh
+python3 scripts/train_attention.py
+python3 scripts/train_decoder.py
+```
