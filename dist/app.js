@@ -29,14 +29,21 @@ function render(){
  if(stage===6){setupDataExperiment();return}
  if(stage===5){
    const backward=location.hash==='#decoder-step';
-   if(backward){
+   const batch=location.hash==='#mini-batch';
+   if(batch){
+     $('title').textContent='Average two decoder gradients';
+     $('intro').textContent='Pick two labeled examples. Inspect their pulls on the same weight, then compare the next-token forecast after three alternative updates.';
+     $('scope').textContent='MINI-BATCH COMPARISON';
+     $('bridge').textContent='For a mean batch loss, the gradient is the average of the example gradients evaluated at identical weights. The decoder averages every parameter gradient before taking a single SGD step. Probabilities are then recomputed from the updated model.';
+     setupMiniBatch();
+   }else if(backward){
      $('title').textContent='Backpropagate one decoder update';
      $('intro').textContent='Choose a training target, trace its gradient from the loss back to the embeddings, and run the same prefix through the updated decoder.';
      $('scope').textContent='DECODER GRADIENT';
      $('bridge').textContent='The same chain rule scales to deeper transformers. This lab updates all learned matrices with one example and plain gradient descent. Large training runs typically aggregate gradients across batches and use an adaptive optimizer.';
      setupBackwardLab();
    }else setupTrainingStep();
-   c.insertAdjacentHTML('afterbegin','<div class="modelchoice"><a href="#training-step" aria-current="'+(!backward)+'">Bigram scores</a><a href="#decoder-step" aria-current="'+backward+'">Tiny decoder</a></div>');
+   c.insertAdjacentHTML('afterbegin','<div class="modelchoice"><a href="#training-step" aria-current="'+(!backward&&!batch)+'">Bigram scores</a><a href="#decoder-step" aria-current="'+backward+'">Tiny decoder</a><a href="#mini-batch" aria-current="'+batch+'">Mini-batch</a></div>');
    return
  }
  if(stage===4){setupAttention();return}
@@ -88,7 +95,7 @@ function drawArt(){
 $('mode').onclick=()=>{const dark=document.documentElement.classList.toggle('dark');$('mode').setAttribute('aria-pressed',String(dark));drawArt()};
 function route(){
   const layers=location.hash==='#layers';
-  stage=Math.max(0,names.indexOf(layers?'attention':location.hash==='#decoder-step'?'training-step':location.hash.slice(1)));
+  stage=Math.max(0,names.indexOf(layers?'attention':['#decoder-step','#mini-batch'].includes(location.hash)?'training-step':location.hash.slice(1)));
   render();
   if(layers)$('openDecoder').click();
 }
