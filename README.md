@@ -19,11 +19,12 @@
 | [Tokenize](https://llm.eoooio.chatgpt.site/#tokenize) and [build pairs](https://llm.eoooio.chatgpt.site/#pairs) | Edit the practice sentences. Follow one repeated token ID into the examples used for next-token training. |
 | [One training step](https://llm.eoooio.chatgpt.site/#training-step) | Predict score directions for one pair, then replay a gradient update from identical weights at different learning rates. Compare target probability and pair loss. |
 | [Train](https://llm.eoooio.chatgpt.site/#train) | Train for 25 epochs, reset, then repeat with L2 regularization at 0.20. Compare the practice and held-out loss curves. |
+| [Change the training data](https://llm.eoooio.chatgpt.site/#training-data) | Add a counterexample to one corpus, repeat it, and compare next-token probabilities and evaluation loss from identical starting weights. |
 | [Generate](https://llm.eoooio.chatgpt.site/#generate) | Sample from your trained bigram model. Change the temperature and watch the probability distribution shift. |
 | [Inspect attention](https://llm.eoooio.chatgpt.site/#attention) | Click a word, replace an earlier word, and trace the query, keys, values, and attention weights behind the forecast. |
 | [Follow the hidden layers](https://llm.eoooio.chatgpt.site/#layers) | Track one position through two decoder blocks. Inspect both attention heads, the feed-forward updates, and the final logits. |
 
-The first five modules share a trainable **bigram model**. The attention inspector and transformer explorer use **separate pretrained models**, both fitted to 48 synthetic animal sentences. Their deliberately small vocabulary makes it practical to inspect every vector. The [glossary](https://llm.eoooio.chatgpt.site/glossary.html) connects 82 terms to the experiments.
+The data comparison trains two independent copies. The other bigram modules share a trainable **bigram model**. The attention inspector and transformer explorer use **separate pretrained models**, both fitted to 48 synthetic animal sentences. Their deliberately small vocabulary makes it practical to inspect every vector. The [glossary](https://llm.eoooio.chatgpt.site/glossary.html) connects 82 terms to the experiments.
 
 ## Run locally
 
