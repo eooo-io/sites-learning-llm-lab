@@ -17,7 +17,7 @@ Data leakage|Information from evaluation examples reaching training or model sel
 `],
  ['Building a prediction task','pairs',`
 Language model|A model assigning probabilities to token sequences. A causal language model builds a sequence one next-token distribution at a time.
-Bigram model|A model whose next-token distribution depends on the preceding token. In the first four labs, every occurrence of “gate” would use the same row of scores.
+Bigram model|A model whose next-token distribution depends on the preceding token. In the bigram experiments, every occurrence of “gate” would use the same row of scores.
 Context|The preceding information available to a prediction. In the attention lab, clicking a word sets the right edge of the visible context.
 Context window|The maximum span of tokens a model can process together. It limits which positions can contribute directly to a prediction.
 Target (label)|The answer used to score a prediction. For next-token training, the text supplies its own targets.
