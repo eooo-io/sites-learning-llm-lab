@@ -116,3 +116,8 @@ if(Number.isInteger(guideLesson)&&guideLesson>=1&&guideLesson<=6){
   returnLink.textContent='Return to lesson '+guideLesson+' and record your observation';
   document.querySelector('.sectionhead').before(returnLink);
 }
+
+const returnCheck=Number(new URLSearchParams(location.search).get('check'));
+if(Number.isInteger(returnCheck)&&returnCheck>=1&&returnCheck<=3){
+  const a=document.createElement('a');a.className='returnLesson';a.href='checks.html#'+returnCheck;a.textContent='Return to your knowledge check';document.querySelector('.sectionhead').before(a);
+}
