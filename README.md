@@ -1,75 +1,80 @@
 # LLM Lab
 
-[![LLM Lab. Inside the language model. A hand-drawn-style signal runs from input through transformation to output.](docs/assets/llm-lab-banner.svg)](https://llm.eoooio.chatgpt.site)
+[![LLM Lab — Inside the language model](docs/assets/llm-lab-banner.svg)](https://llm.eoooio.chatgpt.site)
 
-**What happens to a prediction when you change one word, one weight, or one training setting?** LLM Lab is an interactive field guide where you can test those questions in your browser. Train a tiny language model from scratch, then look inside two pretrained models to see where context enters a prediction.
+**[Start with lesson 1](https://llm.eoooio.chatgpt.site/guide.html#1)** · [Open the experiment bench](https://llm.eoooio.chatgpt.site/) · [Search the 82-term glossary](https://llm.eoooio.chatgpt.site/glossary.html)
 
-[Open the lab](https://llm.eoooio.chatgpt.site) · [Explore the transformer](https://llm.eoooio.chatgpt.site/#layers) · [Search the glossary](https://llm.eoooio.chatgpt.site/glossary.html)
+Start with three words, *the moon rises*. By the final exam, you’ll train two tiny transformers, choose which checkpoint to keep, and defend that choice using evidence from your own run. The lab is public and runs in your browser. You can start anywhere, and your reflections, completed lessons, and assessment results stay in the browser you use.
 
-## Follow the learning path
+## The learning journey
 
-[Start the six guided lessons](https://llm.eoooio.chatgpt.site/guide.html) to move from training pairs through gradients, validation, context, and controlled experiments. Reflections and completed lessons are saved in the current browser.
+### 1. Turn text into a task
 
-In the [from-scratch capstone](https://llm.eoooio.chatgpt.site/capstone.html), train two two-block decoders on the same shuffled targets with different learning rates. Inspect checkpoints, commit to a choice using validation data, then reveal the test result and sample from the kept weights. Export the run before closing the tab.
+Where does the answer come from when there are no labels? Type *the moon rises* into the [tokenizer](https://llm.eoooio.chatgpt.site/#tokenize), then move one position at a time through the [training pairs](https://llm.eoooio.chatgpt.site/#pairs). At *moon*, the next token in the text supplies the target, *rises*. Try splitting the sentence across two lines and see which pair disappears.
 
-To verify an exported run locally in a Python environment with PyTorch installed:
+### 2. Teach one prediction
 
-```sh
-python dist/replay_run.py llm-lab-run.json
-```
+Choose *moon → rises* in [One training step](https://llm.eoooio.chatgpt.site/#training-step). Predict which scores will move, then replay the update from identical weights at different learning rates. Watch what happens to the probability of *rises* and the loss on that pair. After training the bigram model, [sample a continuation](https://llm.eoooio.chatgpt.site/#generate) and change the temperature to see how often a less likely token gets a turn.
 
-The script checks the initial prediction, a four-target SGD step, the selected weights’ prediction, and test loss.
+**[Knowledge check 1 · Tokens and loss](https://llm.eoooio.chatgpt.site/checks.html#1)** — Make a prediction, mark how sure you are, then try a changed condition. All three checks are optional and let you revisit the experiment, read the explanation, and retry.
 
-## Check your understanding
+### 3. Run a controlled experiment
 
-[Three optional knowledge checks](https://llm.eoooio.chatgpt.site/checks.html) cover tokens and loss, validation and context, and gradient updates. Commit to a prediction, record confidence, open the relevant experiment, and try a changed condition. Progress and retry scores stay in the browser.
+[Train the bigram model](https://llm.eoooio.chatgpt.site/#train) and compare training and held-out loss with different amounts of regularization. Then [change the training data](https://llm.eoooio.chatgpt.site/#training-data). Two copies start from identical weights. Add a counterexample to one corpus and repeat it to measure how a single observation can shift a forecast. In [Find the best checkpoint](https://llm.eoooio.chatgpt.site/#checkpoints), train past the lowest validation loss, scrub back through the epochs, and inspect which individual predictions improved or got worse.
 
-The [practical final](https://llm.eoooio.chatgpt.site/capstone.html?final=1) trains two recipes from a fresh shared initialization. It awards points for checkpoint selection, reading validation evidence, and interpreting held-out results. Your initial hypothesis and written rationale are saved for reflection.
+### 4. Discover why context matters
 
-## A two-minute experiment
+Compare *the dog near the gate* with *the cat near the gate*. A bigram model sees the same final token in both. In the [attention experiment](https://llm.eoooio.chatgpt.site/#attention), click *gate* and trace how its query compares with earlier keys, how the scores become attention weights, and how those weights mix the values. In the [transformer explorer](https://llm.eoooio.chatgpt.site/#layers), switch between the two sentences at each stage. Find the first point where the vectors for *gate* diverge, then follow the attention and feed-forward updates through both blocks to the next-token forecast.
 
-1. Open the [transformer explorer](https://llm.eoooio.chatgpt.site/#layers) and follow **gate** in *the dog near the gate*.
-2. At **Input embedding**, switch **Sentence version** from *Original* to *Edited*. The earlier word changes from *dog* to *cat*. The eight numbers for *gate* stay the same.
-3. Select **Self-attention** in the first block and switch versions again. Compare the update that each sentence adds to *gate*. Then choose **Next-token forecast** to see the leading prediction move from *barks* to *purrs*.
+**[Knowledge check 2 · Generalization and context](https://llm.eoooio.chatgpt.site/checks.html#2)** — Use validation evidence to judge a checkpoint and reason about what an earlier token can change.
 
-## What you can change
+### 5. Follow the training signal backward
 
-| Experiment | Try it |
-| --- | --- |
-| [Tokenize](https://llm.eoooio.chatgpt.site/#tokenize) and [build pairs](https://llm.eoooio.chatgpt.site/#pairs) | Edit the practice sentences. Follow one repeated token ID into the examples used for next-token training. |
-| [One training step](https://llm.eoooio.chatgpt.site/#training-step) | Predict score directions for one pair, then replay a gradient update from identical weights at different learning rates. Compare target probability and pair loss. |
-| [One decoder training step](https://llm.eoooio.chatgpt.site/#decoder-step) | Follow a next-token loss backward through both decoder blocks and the embeddings, then compare the probabilities after one update. |
-| [Two-example mini-batch](https://llm.eoooio.chatgpt.site/#mini-batch) | Pick two training examples, inspect opposing gradients on a shared weight, and compare individual and averaged SGD updates on either prefix. |
-| [Training order](https://llm.eoooio.chatgpt.site/#training-order) | Keep the two examples fixed and compare one mini-batch with two sequential steps in either order. Follow the target probability after each update. |
-| [Train](https://llm.eoooio.chatgpt.site/#train) | Train for 25 epochs, reset, then repeat with L2 regularization at 0.20. Compare the practice and held-out loss curves. |
-| [Change the training data](https://llm.eoooio.chatgpt.site/#training-data) | Add a counterexample to one corpus, repeat it, and compare next-token probabilities and evaluation loss from identical starting weights. |
-| [Find the best checkpoint](https://llm.eoooio.chatgpt.site/#checkpoints) | Train past the lowest validation loss, keep an epoch, and compare individual held-out predictions across checkpoints. |
-| [Generate](https://llm.eoooio.chatgpt.site/#generate) | Sample from your trained bigram model. Change the temperature and watch the probability distribution shift. |
-| [Inspect attention](https://llm.eoooio.chatgpt.site/#attention) | Click a word, replace an earlier word, and trace the query, keys, values, and attention weights behind the forecast. |
-| [Follow the hidden layers](https://llm.eoooio.chatgpt.site/#layers) | Track one position through two decoder blocks. Inspect both attention heads, the feed-forward updates, and the final logits. |
+In [One decoder training step](https://llm.eoooio.chatgpt.site/#decoder-step), give the dog prefix the surprising target *purrs*. Follow its loss gradient back through the decoder, apply one update, and check the new forecast. In the [mini-batch experiment](https://llm.eoooio.chatgpt.site/#mini-batch), find two examples that pull one weight in opposite directions. Keep those examples and [reverse their order](https://llm.eoooio.chatgpt.site/#training-order). Compare one averaged update with A then B and B then A. In the sequential runs, the first example changes the weights that the second example learns from.
 
-The checkpoint experiment uses its own fixed run. The data comparison trains two independent copies. The other bigram modules share a trainable **bigram model**. The attention inspector and transformer explorer use **separate pretrained models**, both fitted to 48 synthetic animal sentences. Their deliberately small vocabulary makes it practical to inspect every vector. The [glossary](https://llm.eoooio.chatgpt.site/glossary.html) connects 82 terms to the experiments.
+**[Knowledge check 3 · Gradients and training order](https://llm.eoooio.chatgpt.site/checks.html#3)** — Predict what happens when two gradients compete and when the second gradient is calculated at updated weights.
 
-## Run locally
+### 6. Train a decoder from scratch
 
-From the repository root, start a static server with Python 3.
+In the [capstone](https://llm.eoooio.chatgpt.site/capstone.html), choose two learning rates. Both two-block decoders start from the same random weights and see the same shuffled training targets on the same budget. Inspect the validation curves and sample forecasts, select a recipe and epoch, and record your reason. Only then reveal the held-out test result. Generate text from the weights you kept and export the run as JSON if you want to replay it.
+
+### Practical final · Defend a checkpoint
+
+[Take the final challenge](https://llm.eoooio.chatgpt.site/capstone.html?final=1) for a fresh run. Record your initial hypothesis before training. That prediction is ungraded, so you can change your mind when the evidence comes in. The exam awards one point for each decision:
+
+1. Select a checkpoint with the lowest recorded validation loss across both recipes.
+2. Correctly compare the two recipes’ validation losses at the epoch you selected.
+3. Explain what performance on the reserved test sentences tells you about generalization.
+
+Your result includes feedback on each decision. You can return to any lesson or take the final again with a fresh seed.
+
+## Run it locally
+
+From the repository root, serve the static site with Python 3, then open [the local learning path](http://localhost:8000/guide.html). The experiments use vanilla JavaScript and bundled weights and require no build step or API key.
 
 ```sh
 python3 -m http.server 8000 --directory dist
 ```
 
-Open [localhost:8000](http://localhost:8000). The browser runs the experiments using vanilla JavaScript and the bundled weights. It needs no API key, build step, or model download.
+To check an exported capstone run in a Python environment with PyTorch installed, run:
 
-## Explore the source
+```sh
+python3 dist/replay_run.py llm-lab-run.json
+```
 
-| Start here | What it contains |
+The replay checks the initial prediction, the first four-target training step, the selected weights’ prediction, and the held-out loss.
+
+## Inside the lab
+
+| Area | Source |
 | --- | --- |
-| [model.js](dist/model.js) | Tokenization, bigram gradients, regularization, and loss measurement. |
-| [attention.js](dist/attention.js) and [trace.js](dist/trace.js) | The single-head forward pass and the arithmetic shown by the inspector. |
-| [decoder.js](dist/decoder.js) and [layers.js](dist/layers.js) | The two-block decoder and its per-position hidden-state visualizations. |
-| [Training scripts](scripts/) | The synthetic corpus and NumPy implementations that produce both sets of bundled weights. |
+| Bigram training and loss | [model.js](dist/model.js) |
+| Single-head attention and its arithmetic | [attention.js](dist/attention.js) and [trace.js](dist/trace.js) |
+| Two-block decoder, hidden states, and gradients | [decoder.js](dist/decoder.js), [layers.js](dist/layers.js), and [decoder-backward.js](dist/decoder-backward.js) |
+| From-scratch training | [course-model.js](dist/course-model.js) and [course-worker.js](dist/course-worker.js) |
+| Guided lessons, check questions, and final grading | [guide.js](dist/guide.js), [check-content.js](dist/check-content.js), and [final-challenge.js](dist/final-challenge.js) |
 
-To retrain the two pretrained models, use a Python environment with NumPy installed and run the commands below from the repository root. They overwrite [head.js](dist/head.js) and [decoder-weights.js](dist/decoder-weights.js), respectively.
+The attention inspector and the transformer explorer use separate pretrained models fitted to 48 synthetic animal sentences. To rebuild their bundled weights with NumPy, run the following from the repository root. The scripts overwrite [head.js](dist/head.js) and [decoder-weights.js](dist/decoder-weights.js), respectively.
 
 ```sh
 python3 scripts/train_attention.py
