@@ -19,6 +19,7 @@ function render(){
  $('nav').innerHTML=modules.map(([n,,,,,icon],i)=>'<button aria-current="'+(i===stage)+'" data-stage="'+i+'"><svg aria-hidden="true" viewBox="0 0 24 24">'+icon+'</svg>'+n+'</button>').join('');
  $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{location.hash=names[+b.dataset.stage]});
  $('step').textContent='MODULE 0'+(stage+1)+' / 05';$('title').textContent=title;$('intro').textContent=intro;$('scope').textContent=scope.toUpperCase();$('bridge').textContent=bridge;
+ $('trace').hidden=true;
  const c=$('controls');
  if(stage===4){setupAttention();return}
  if(stage===0){
