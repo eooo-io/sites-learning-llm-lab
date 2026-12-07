@@ -7,9 +7,10 @@ const modules=[
  ['Tokenize','Turn text into tokens','Edit the practice sentences. This tokenizer lowercases text and assigns each distinct word or punctuation mark an ID. Repeated tokens share an ID.','Token stream','Production tokenizers usually learn a vocabulary of subword pieces in advance. Here, IDs follow first appearance in your corpus and can change when you edit it.','<path d="M7 4H3v16h4m10-16h4v16h-4M9 9h6m-6 6h6"/>'],
  ['Build pairs','Make a prediction task','Each position supplies a question and an answer. Select an example to see what the model receives and which token it should predict.','Training example','A causal transformer can use all earlier tokens within its context window. Attention mixes information from those positions. This bigram model uses only the immediately preceding token.','<path d="M3 7h7v7H3zm11 3h7v7h-7zM10 11h4"/>'],
  ['Train','Watch a model learn','Take a gradient step to increase the probability of observed continuations. Track the average surprise, or loss, on practice text and on two held-out sentences.','Learning curves','Large models update embeddings, attention layers and other weights through backpropagation. This lab updates a single table of scores using the gradient of next-token cross-entropy. The L2 control penalizes large scores.','<path d="M3 3v17h18M6 8l4 5 4-2 5 5"/>'],
- ['Generate','Sample the next token','Choose a starting token and sample from its probability distribution. Each sampled token becomes the input for the next prediction.','Next-token forecast','Generation uses learned parameters without updating them. Temperature rescales the scores before sampling. At epoch zero every score is equal, so temperature has no effect yet.','<path d="m4 6 6 6-6 6m8 0h8"/>']
+ ['Generate','Sample the next token','Choose a starting token and sample from its probability distribution. Each sampled token becomes the input for the next prediction.','Next-token forecast','Generation uses learned parameters without updating them. Temperature rescales the scores before sampling. At epoch zero every score is equal, so temperature has no effect yet.','<path d="m4 6 6 6-6 6m8 0h8"/>'],
+ ['Attention','Change the context','Click the word where the model should predict what comes next. Compare its forecast before and after replacing one earlier word. Start by changing dog to cat while inspecting gate.','Context comparison','This separate pretrained miniature uses one causal self-attention head. Full transformers stack many heads and layers with residual connections and feed-forward networks. The bigram training controls in the other modules operate on a different model.','<path d="M4 5l15 7L4 19m0-7h15"/><circle cx="19" cy="12" r="2"/>']
 ];
-const names=['tokenize','pairs','train','generate'];
+const names=['tokenize','pairs','train','generate','attention'];
 function hint(s){return '<p class="hint">'+s+'</p>'}
 function button(id,text,secondary=false){return '<button id="'+id+'" class="btn '+(secondary?'secondary':'')+'">'+text+'</button>'}
 function initialize(){model=makeModel(corpus);record(model);sample=[];context=0;if(!model.ids.has(prompt))prompt=model.vocab[0]||'';}
@@ -17,8 +18,9 @@ function render(){
  const [name,title,intro,scope,bridge]=modules[stage];
  $('nav').innerHTML=modules.map(([n,,,,,icon],i)=>'<button aria-current="'+(i===stage)+'" data-stage="'+i+'"><svg aria-hidden="true" viewBox="0 0 24 24">'+icon+'</svg>'+n+'</button>').join('');
  $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{location.hash=names[+b.dataset.stage]});
- $('step').textContent='MODULE 0'+(stage+1)+' / 04';$('title').textContent=title;$('intro').textContent=intro;$('scope').textContent=scope.toUpperCase();$('bridge').textContent=bridge;
+ $('step').textContent='MODULE 0'+(stage+1)+' / 05';$('title').textContent=title;$('intro').textContent=intro;$('scope').textContent=scope.toUpperCase();$('bridge').textContent=bridge;
  const c=$('controls');
+ if(stage===4){setupAttention();return}
  if(stage===0){
  c.innerHTML='<label for="corpus">Practice text · one sentence per line</label><textarea maxlength="400" rows="4" id="corpus"></textarea>'+button('restore','Restore example',true)+hint('Try replacing “moon” with “sun”. Editing the corpus starts a fresh model.');
  $('corpus').value=corpus;$('corpus').oninput=e=>{corpus=e.target.value;initialize();output()};$('restore').onclick=()=>{corpus=seed;initialize();render()};
