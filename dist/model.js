@@ -11,9 +11,9 @@ function distribution(row,temperature=1) {
   const sum=weights.reduce((a,b)=>a+b,0);
   return weights.map(x=>x/sum);
 }
-function makeModel(text) {
+function makeModel(text, sharedVocabulary) {
   const lines=text.split('\n').map(tokenize);
-  const vocab=[...new Set(lines.flat())];
+  const vocab=sharedVocabulary ?? [...new Set(lines.flat())];
   const ids=new Map(vocab.map((word,i)=>[word,i]));
   const encode=line=>line.map(x=>ids.get(x));
   const train=pairs(lines.map(encode));
