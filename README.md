@@ -6,6 +6,20 @@
 
 [Open the lab](https://llm.eoooio.chatgpt.site) · [Explore the transformer](https://llm.eoooio.chatgpt.site/#layers) · [Search the glossary](https://llm.eoooio.chatgpt.site/glossary.html)
 
+## Follow the learning path
+
+[Start the six guided lessons](https://llm.eoooio.chatgpt.site/guide.html) to move from training pairs through gradients, validation, context, and controlled experiments. Reflections and completed lessons are saved in the current browser.
+
+In the [from-scratch capstone](https://llm.eoooio.chatgpt.site/capstone.html), train two two-block decoders on the same shuffled targets with different learning rates. Inspect checkpoints, commit to a choice using validation data, then reveal the test result and sample from the kept weights. Export the run before closing the tab.
+
+To verify an exported run locally in a Python environment with PyTorch installed:
+
+```sh
+python dist/replay_run.py llm-lab-run.json
+```
+
+The script checks the initial prediction, a four-target SGD step, the selected weights’ prediction, and test loss.
+
 ## A two-minute experiment
 
 1. Open the [transformer explorer](https://llm.eoooio.chatgpt.site/#layers) and follow **gate** in *the dog near the gate*.

@@ -107,3 +107,12 @@ function route(){
   if(layers)$('openDecoder').click();
 }
 window.addEventListener('hashchange',route);new ResizeObserver(drawArt).observe($('art'));route();
+
+const guideLesson=Number(new URLSearchParams(location.search).get('lesson'));
+if(Number.isInteger(guideLesson)&&guideLesson>=1&&guideLesson<=6){
+  const returnLink=document.createElement('a');
+  returnLink.href='guide.html#'+guideLesson;
+  returnLink.className='returnLesson';
+  returnLink.textContent='Return to lesson '+guideLesson+' and record your observation';
+  document.querySelector('.sectionhead').before(returnLink);
+}
