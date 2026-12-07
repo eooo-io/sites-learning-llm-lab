@@ -27,7 +27,18 @@ function render(){
  const c=$('controls');
  if(stage===7){setupCheckpoints();return}
  if(stage===6){setupDataExperiment();return}
- if(stage===5){setupTrainingStep();return}
+ if(stage===5){
+   const backward=location.hash==='#decoder-step';
+   if(backward){
+     $('title').textContent='Backpropagate one decoder update';
+     $('intro').textContent='Choose a training target, trace its gradient from the loss back to the embeddings, and run the same prefix through the updated decoder.';
+     $('scope').textContent='DECODER GRADIENT';
+     $('bridge').textContent='The same chain rule scales to deeper transformers. This lab updates all learned matrices with one example and plain gradient descent. Large training runs typically aggregate gradients across batches and use an adaptive optimizer.';
+     setupBackwardLab();
+   }else setupTrainingStep();
+   c.insertAdjacentHTML('afterbegin','<div class="modelchoice"><a href="#training-step" aria-current="'+(!backward)+'">Bigram scores</a><a href="#decoder-step" aria-current="'+backward+'">Tiny decoder</a></div>');
+   return
+ }
  if(stage===4){setupAttention();return}
  if(stage===0){
  c.innerHTML='<label for="corpus">Practice text · one sentence per line</label><textarea maxlength="400" rows="4" id="corpus"></textarea>'+button('restore','Restore example',true)+hint('Try replacing “moon” with “sun”. Editing the corpus starts a fresh model.');
@@ -77,7 +88,7 @@ function drawArt(){
 $('mode').onclick=()=>{const dark=document.documentElement.classList.toggle('dark');$('mode').setAttribute('aria-pressed',String(dark));drawArt()};
 function route(){
   const layers=location.hash==='#layers';
-  stage=Math.max(0,names.indexOf(layers?'attention':location.hash.slice(1)));
+  stage=Math.max(0,names.indexOf(layers?'attention':location.hash==='#decoder-step'?'training-step':location.hash.slice(1)));
   render();
   if(layers)$('openDecoder').click();
 }

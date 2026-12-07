@@ -8,8 +8,7 @@ function rms(row) {
   return row.map(x=>x/scale);
 }
 function sumRows(a,b) {return a.map((x,i)=>x+b[i])}
-function runDecoder(tokens) {
-  const m=decoderWeights;
+function runDecoder(tokens, m=decoderWeights, tape=null) {
   const last=tokens.length-1;
   const positions=tokens.map((_,i)=>Array.from({length:8},(_,j)=>{
     const angle=i/10000**(2*Math.floor(j/2)/8);
@@ -21,6 +20,8 @@ function runDecoder(tokens) {
   for(let block=0;block<2;block++){
     const normalized=rows.map(rms);
     const [queries,keys,values]=['q','k','v'].map(k=>normalized.map(x=>project(x,m[block+k])));
+    const incoming=rows;
+    const allWeights=[], contexts=[];
     let focusWeights;
     const attention=queries.map((query,i)=>{
       const context=[], weights=[];
@@ -31,12 +32,15 @@ function runDecoder(tokens) {
         weights.push(w);
         for(let d=start;d<start+4;d++)context.push(w.reduce((s,v,j)=>s+v*values[j][d],0));
       }
+      if(tape){allWeights.push(weights);contexts.push(context)}
       if(i===last)focusWeights=weights;
       return project(context,m[block+'o']);
     });
     const attended=rows.map((x,i)=>sumRows(x,attention[i]));
     stages.push({kind:'attention',block,before:rows[last],update:attention[last],after:attended[last],weights:focusWeights});
-    const features=attended.map(x=>project(rms(x),m[block+'up']).map(v=>Math.max(0,v)));
+    const ffnInputs=attended.map(rms);
+    const features=ffnInputs.map(x=>project(x,m[block+'up']).map(v=>Math.max(0,v)));
+    if(tape)tape.push({incoming,normalized,queries,keys,values,allWeights,contexts,attended,ffnInputs,features});
     const updates=features.map(x=>project(x,m[block+'down']));
     rows=attended.map((x,i)=>sumRows(x,updates[i]));
     stages.push({kind:'ffn',block,before:attended[last],update:updates[last],after:rows[last],features:features[last]});
