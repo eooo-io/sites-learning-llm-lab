@@ -30,7 +30,14 @@ function render(){
  if(stage===5){
    const backward=location.hash==='#decoder-step';
    const batch=location.hash==='#mini-batch';
-   if(batch){
+   const order=location.hash==='#training-order';
+   if(order){
+     $('title').textContent='Does training order change the prediction?';
+     $('intro').textContent='Use the same two examples and starting weights. Compare one averaged update with two sequential steps, then reverse their order.';
+     $('scope').textContent='TRAINING ORDER';
+     $('bridge').textContent='In sequential SGD, the second gradient depends on the weights left by the first update. A mini-batch evaluates both gradients at the same weights and averages them. A then B and B then A isolate the effect of example order because their step counts and rates match.';
+     setupOrderLab();
+   }else if(batch){
      $('title').textContent='Average two decoder gradients';
      $('intro').textContent='Pick two labeled examples. Inspect their pulls on the same weight, then compare the next-token forecast after three alternative updates.';
      $('scope').textContent='MINI-BATCH COMPARISON';
@@ -43,7 +50,7 @@ function render(){
      $('bridge').textContent='The same chain rule scales to deeper transformers. This lab updates all learned matrices with one example and plain gradient descent. Large training runs typically aggregate gradients across batches and use an adaptive optimizer.';
      setupBackwardLab();
    }else setupTrainingStep();
-   c.insertAdjacentHTML('afterbegin','<div class="modelchoice"><a href="#training-step" aria-current="'+(!backward&&!batch)+'">Bigram scores</a><a href="#decoder-step" aria-current="'+backward+'">Tiny decoder</a><a href="#mini-batch" aria-current="'+batch+'">Mini-batch</a></div>');
+   c.insertAdjacentHTML('afterbegin','<div class="modelchoice"><a href="#training-step" aria-current="'+(!backward&&!batch&&!order)+'">Bigram scores</a><a href="#decoder-step" aria-current="'+backward+'">Tiny decoder</a><a href="#mini-batch" aria-current="'+batch+'">Mini-batch</a><a href="#training-order" aria-current="'+order+'">Training order</a></div>');
    return
  }
  if(stage===4){setupAttention();return}
@@ -95,7 +102,7 @@ function drawArt(){
 $('mode').onclick=()=>{const dark=document.documentElement.classList.toggle('dark');$('mode').setAttribute('aria-pressed',String(dark));drawArt()};
 function route(){
   const layers=location.hash==='#layers';
-  stage=Math.max(0,names.indexOf(layers?'attention':['#decoder-step','#mini-batch'].includes(location.hash)?'training-step':location.hash.slice(1)));
+  stage=Math.max(0,names.indexOf(layers?'attention':['#decoder-step','#mini-batch','#training-order'].includes(location.hash)?'training-step':location.hash.slice(1)));
   render();
   if(layers)$('openDecoder').click();
 }

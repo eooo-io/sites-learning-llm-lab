@@ -20,6 +20,7 @@
 | [One training step](https://llm.eoooio.chatgpt.site/#training-step) | Predict score directions for one pair, then replay a gradient update from identical weights at different learning rates. Compare target probability and pair loss. |
 | [One decoder training step](https://llm.eoooio.chatgpt.site/#decoder-step) | Follow a next-token loss backward through both decoder blocks and the embeddings, then compare the probabilities after one update. |
 | [Two-example mini-batch](https://llm.eoooio.chatgpt.site/#mini-batch) | Pick two training examples, inspect opposing gradients on a shared weight, and compare individual and averaged SGD updates on either prefix. |
+| [Training order](https://llm.eoooio.chatgpt.site/#training-order) | Keep the two examples fixed and compare one mini-batch with two sequential steps in either order. Follow the target probability after each update. |
 | [Train](https://llm.eoooio.chatgpt.site/#train) | Train for 25 epochs, reset, then repeat with L2 regularization at 0.20. Compare the practice and held-out loss curves. |
 | [Change the training data](https://llm.eoooio.chatgpt.site/#training-data) | Add a counterexample to one corpus, repeat it, and compare next-token probabilities and evaluation loss from identical starting weights. |
 | [Find the best checkpoint](https://llm.eoooio.chatgpt.site/#checkpoints) | Train past the lowest validation loss, keep an epoch, and compare individual held-out predictions across checkpoints. |
