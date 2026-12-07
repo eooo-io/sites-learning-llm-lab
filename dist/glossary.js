@@ -107,4 +107,3 @@ function show(){
  document.getElementById('count').textContent=total?total+' matching '+(total===1?'entry':'entries'):'No matching entries. Try another term or choose All topics.';
 }
 search.oninput=topic.onchange=show;show();
-document.getElementById('mode').onclick=e=>e.currentTarget.setAttribute('aria-pressed',String(document.documentElement.classList.toggle('dark')));

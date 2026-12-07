@@ -99,7 +99,7 @@ function drawArt(){
  g.strokeStyle=k===10||k===11?color('--eooo-primary'):color('--eooo-secondary');g.globalAlpha=k===10||k===11?1:.42;g.lineWidth=k===10?2.3:.85;g.stroke();}
  g.globalAlpha=1;
 }
-$('mode').onclick=()=>{const dark=document.documentElement.classList.toggle('dark');$('mode').setAttribute('aria-pressed',String(dark));drawArt()};
+window.addEventListener('themechange', drawArt);
 function route(){
   const layers=location.hash==='#layers';
   stage=Math.max(0,names.indexOf(layers?'attention':['#decoder-step','#mini-batch','#training-order'].includes(location.hash)?'training-step':location.hash.slice(1)));
