@@ -1,0 +1,77 @@
+const $=id=>document.getElementById(id);
+const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const seed="the moon rises\nthe sun glows\nthe moon rises\nthe sun glows";
+let corpus=seed,model=makeModel(seed),stage=0,lambda=0,temp=1,prompt="the",sample=[],context=0;
+record(model);
+const modules=[
+ ['Tokenize','Turn text into tokens','Edit the practice sentences. This tokenizer lowercases text and assigns each distinct word or punctuation mark an ID. Repeated tokens share an ID.','Token stream','Production tokenizers usually learn a vocabulary of subword pieces in advance. Here, IDs follow first appearance in your corpus and can change when you edit it.','<path d="M7 4H3v16h4m10-16h4v16h-4M9 9h6m-6 6h6"/>'],
+ ['Build pairs','Make a prediction task','Each position supplies a question and an answer. Select an example to see what the model receives and which token it should predict.','Training example','A causal transformer can use all earlier tokens within its context window. Attention mixes information from those positions. This bigram model uses only the immediately preceding token.','<path d="M3 7h7v7H3zm11 3h7v7h-7zM10 11h4"/>'],
+ ['Train','Watch a model learn','Take a gradient step to increase the probability of observed continuations. Track the average surprise, or loss, on practice text and on two held-out sentences.','Learning curves','Large models update embeddings, attention layers and other weights through backpropagation. This lab updates a single table of scores using the gradient of next-token cross-entropy. The L2 control penalizes large scores.','<path d="M3 3v17h18M6 8l4 5 4-2 5 5"/>'],
+ ['Generate','Sample the next token','Choose a starting token and sample from its probability distribution. Each sampled token becomes the input for the next prediction.','Next-token forecast','Generation uses learned parameters without updating them. Temperature rescales the scores before sampling. At epoch zero every score is equal, so temperature has no effect yet.','<path d="m4 6 6 6-6 6m8 0h8"/>'],
+ ['Attention','Change the context','Click the word where the model should predict what comes next. Compare its forecast before and after replacing one earlier word. Start by changing dog to cat while inspecting gate.','Context comparison','This separate pretrained miniature uses one causal self-attention head. Full transformers stack many heads and layers with residual connections and feed-forward networks. The bigram training controls in the other modules operate on a different model.','<path d="M4 5l15 7L4 19m0-7h15"/><circle cx="19" cy="12" r="2"/>']
+];
+const names=['tokenize','pairs','train','generate','attention'];
+function hint(s){return '<p class="hint">'+s+'</p>'}
+function button(id,text,secondary=false){return '<button id="'+id+'" class="btn '+(secondary?'secondary':'')+'">'+text+'</button>'}
+function initialize(){model=makeModel(corpus);record(model);sample=[];context=0;if(!model.ids.has(prompt))prompt=model.vocab[0]||'';}
+function render(){
+ const [name,title,intro,scope,bridge]=modules[stage];
+ $('nav').innerHTML=modules.map(([n,,,,,icon],i)=>'<button aria-current="'+(i===stage)+'" data-stage="'+i+'"><svg aria-hidden="true" viewBox="0 0 24 24">'+icon+'</svg>'+n+'</button>').join('');
+ $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{location.hash=names[+b.dataset.stage]});
+ $('step').textContent='MODULE 0'+(stage+1)+' / 05';$('title').textContent=title;$('intro').textContent=intro;$('scope').textContent=scope.toUpperCase();$('bridge').textContent=bridge;
+ $('trace').hidden=true;
+ const c=$('controls');
+ if(stage===4){setupAttention();return}
+ if(stage===0){
+ c.innerHTML='<label for="corpus">Practice text · one sentence per line</label><textarea maxlength="400" rows="4" id="corpus"></textarea>'+button('restore','Restore example',true)+hint('Try replacing “moon” with “sun”. Editing the corpus starts a fresh model.');
+ $('corpus').value=corpus;$('corpus').oninput=e=>{corpus=e.target.value;initialize();output()};$('restore').onclick=()=>{corpus=seed;initialize();render()};
+ }else if(stage===1){
+ c.innerHTML='<label for="example">Example <span id="pairnum"></span></label><input id="example" type="range" min="0" max="'+Math.max(0,model.train.length-1)+'" value="'+context+'">'+hint('Slide one position forward. Sentence boundaries end the sequence.');
+ $('example').oninput=e=>{context=+e.target.value;output()};
+ }else if(stage===2){
+ c.innerHTML='<label for="reg">L2 regularization · <span id="strength"></span></label><input type="range" id="reg" min="0" max="0.5" step="0.05" value="'+lambda+'">'+button('one','Train 1 epoch')+button('many','Train 25 epochs')+button('reset','Reset weights',true)+hint('With the example corpus, train 25 epochs. Reset, increase L2 to 0.20, and repeat. Which run assigns more probability to unfamiliar continuations?');
+ $('reg').oninput=e=>{lambda=+e.target.value;output()};$('one').onclick=()=>train(1);$('many').onclick=()=>train(25);$('reset').onclick=()=>{initialize();output()};
+ }else{
+ c.innerHTML='<label for="start">Starting token</label><select id="start">'+model.vocab.map(t=>'<option '+(prompt===t?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select><label for="temp">Temperature · <span id="tval"></span></label><input id="temp" type="range" min=".2" max="2" step=".1" value="'+temp+'">'+button('draw','Sample a token')+button('clear','Restart sequence',true)+hint('Train the model first, then try a low temperature. Raise it and compare the forecast for the same starting token.');
+ $('start').onchange=e=>{prompt=e.target.value;sample=[];output()};$('temp').oninput=e=>{temp=+e.target.value;output()};$('clear').onclick=()=>{sample=[];output()};$('draw').onclick=()=>{if(!model.vocab.length)return;let r=Math.random();const p=forecast();let i=p.findIndex(v=>(r-=v)<=0);sample.push(model.vocab[i<0?p.length-1:i]);output()};
+ }
+ output();
+}
+function train(n){if(!model.train.length)return;for(let i=0;i<n;i++){update(model,lambda);record(model)}output()}
+function forecast(){return distribution(model.logits[model.ids.get(sample.at(-1)||prompt)],temp)}
+function chart(){
+ const history=model.history, max=Math.max(1,...history.flatMap(row=>row.filter(v=>v!==null)));
+ const coords=i=>history.map((v,j)=>((4+292*j/Math.max(1,history.length-1)).toFixed(2))+','+(119-112*v[i]/max).toFixed(2)).join(' ');
+ return '<svg class="plot" role="img" aria-label="Loss versus epochs. Lower is better." viewBox="0 0 300 125" preserveAspectRatio="none"><path d="M4 7v112h292M4 63h292" fill="none" stroke="var(--eooo-dark-border)"/>'+[0,1].filter(i=>history[0][i]!==null).map(i=>'<polyline fill="none" stroke="'+(i?'var(--eooo-signal)':'var(--eooo-paper)')+'" stroke-width="2.6" '+(i?'stroke-dasharray="5 3"':'')+' points="'+coords(i)+'"/>').join('')+'</svg>';
+}
+function output(){
+ const m=model,out=$('result'),chip=(t,id)=>'<span class="chip">'+esc(t)+'<small>ID '+id+'</small></span>';
+ if(stage===0){const tokens=tokenize(corpus);
+ out.innerHTML='<div class="tokens">'+tokens.slice(0,32).map(t=>chip(t,m.ids.get(t))).join('')+'</div><div class="meta">'+tokens.length+' TOKENS &nbsp;/&nbsp; '+m.vocab.length+' UNIQUE</div><p class="note">'+(tokens.length>32?'Showing the first 32 tokens. ':tokens.length?'':'Type some text to see its tokens. ')+'The ID identifies the token. Its numerical size carries no meaning.</p>';}
+ if(stage===1){const pair=m.train[context];$('pairnum').textContent=pair?(context+1)+' of '+m.train.length:'0';out.innerHTML=pair?'<p class="meta">INPUT TOKEN</p>'+chip(m.vocab[pair[0]],pair[0])+'<p class="meta">NEXT-TOKEN TARGET</p>'+chip(m.vocab[pair[1]],pair[1])+'<p class="note">Training rewards the model for assigning more probability to “'+esc(m.vocab[pair[1]])+'” after “'+esc(m.vocab[pair[0]])+'”.</p>':'Add two tokens on the same line in Tokenize.';}
+ if(stage===2){$('strength').textContent=lambda.toFixed(2);const last=m.history.at(-1),fmt=v=>v===null?'N/A':v.toFixed(3);
+ out.innerHTML='<p class="meta">EPOCH '+m.epoch+' · LOSS IN NATS</p>'+chart()+'<span class="curvekey">━━ Practice &nbsp; '+fmt(last[0])+'</span><span class="curvekey">┄┄ Held-out &nbsp; '+fmt(last[1])+'</span><p class="note">Held-out text: “the moon glows” and “the sun rises”. Scoring '+m.valid.length+' of 4 pairs with known tokens.</p>'+(m.train.length?'':'<p>Add a line with at least two tokens to train.</p>');}
+ if(stage===3){$('tval').textContent=temp.toFixed(1);if(!m.vocab.length){out.textContent='Add practice text in Tokenize to start.';return}
+ const ranked=forecast().map((p,i)=>[p,m.vocab[i]]).sort((a,b)=>b[0]-a[0]);
+ out.innerHTML='<p class="generated">'+[prompt,...sample].map(esc).join(' ')+'</p><p class="meta">AFTER “'+esc(sample.at(-1)||prompt)+'” · EPOCH '+m.epoch+'</p>'+ranked.slice(0,6).map(([p,t])=>'<div class="pair"><span>'+esc(t)+'</span><span>'+(100*p).toFixed(1)+'%</span></div><div class="track"><i style="width:'+100*p+'%"></i></div>').join('')+(ranked.length>6?'<div class="meta">TOP 6 TOKENS SHOWN</div>':'');}
+}
+function drawArt(){
+ const canvas=$('art'),w=canvas.clientWidth,h=canvas.clientHeight,dpr=devicePixelRatio||1;canvas.width=w*dpr;canvas.height=h*dpr;
+ const g=canvas.getContext('2d');g.scale(dpr,dpr);const color=name=>getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+ // An engraved mesh narrows at the readout, with a single highlighted signal path.
+ for(let k=0;k<46;k++){const angle=k/46*2*Math.PI;g.beginPath();
+ for(let j=0;j<=160;j++){const t=j/160,phase=angle+t*6.4,spread=Math.sin(Math.PI*(t+.03)*.94)**.65;
+ const x=w*(.035+.93*t)+Math.cos(phase)*w*.045*spread;
+ const y=h*(.52+.24*Math.sin(t*6.3-.8)+.29*spread*Math.sin(phase)*(1+.24*Math.cos(t*9)));
+ if(!j)g.moveTo(x,y);else g.lineTo(x,y);}
+ g.strokeStyle=k===10||k===11?color('--eooo-primary'):color('--eooo-secondary');g.globalAlpha=k===10||k===11?1:.42;g.lineWidth=k===10?2.3:.85;g.stroke();}
+ g.globalAlpha=1;
+}
+$('mode').onclick=()=>{const dark=document.documentElement.classList.toggle('dark');$('mode').setAttribute('aria-pressed',String(dark));drawArt()};
+function route(){
+  const layers=location.hash==='#layers';
+  stage=Math.max(0,names.indexOf(layers?'attention':location.hash.slice(1)));
+  render();
+  if(layers)$('openDecoder').click();
+}
+window.addEventListener('hashchange',route);new ResizeObserver(drawArt).observe($('art'));route();
