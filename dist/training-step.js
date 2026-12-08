@@ -64,7 +64,7 @@ function setupTrainingStep() {
       return '<tr><th scope="row">'+esc(model.vocab[i])+'</th><td>'+f(v.gradient[i])+'</td><td>'+f(z)+' → '+f(v.afterScores[i])+'</td><td>'+pct(v.before[i])+' → '+pct(v.after[i])+'</td><td>'+direction+(guess?' · '+(guess===direction?'correct':'guessed '+guess.toLowerCase()):'')+'</td></tr>';
     }).join('');
     if (guided) {
-      result.innerHTML = baseline + '<p class="note">Chance of “' + w + '” <b>' + pct(v.before[target]) + ' → ' + pct(v.after[target]) + '</b></p>' +
+      result.innerHTML = baseline + '<p class="note">Chance of “' + w + '” <b>' + pct(v.before[target]) + ' → ' + pct(v.after[target]) + '</b></p><p class="note">Stored weight for this pair: '+f(scores[target])+' → '+f(v.afterScores[target])+'.</p>' +
         '<details><summary>See the scores and loss</summary><p class="note">Loss ' + f(v.lossBefore) + ' → ' + f(v.lossAfter) + '</p><p class="note">' + reading + '</p>' +
         (answered ? '<p class="note">' + correct + ' of ' + answered + ' predicted directions correct.</p>' : '') +
         '<div class="sgdScroll" tabindex="0" aria-label="Score changes by candidate"><table class="compare"><thead><tr><th>Candidate</th><th>Gradient</th><th>Score</th><th>Probability</th><th>Direction</th></tr></thead><tbody>' + perToken + '</tbody></table></div></details>';

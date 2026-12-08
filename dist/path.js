@@ -57,7 +57,7 @@ function renderModule(route, focusTarget) {
   const nextSub = sub + 1 === coreTasks ? null : tasks[sub + 1], previousSub = tasks[sub - 1];
   const previous = coursePath[index - 1], next = coursePath[index + 1];
   const footer = pathGet('moduleFinish');
-  footer.innerHTML = (concept ? '<details class="pathChecks"><summary>What just happened?</summary><p>' + concept + '</p></details>' : '') + '<div class="pathReflection"><h2>Check your understanding</h2><label for="moduleNote">' + reflect + '</label>' +
+  footer.innerHTML = (concept ? '<section class="pathConcept"><h2>What just happened?</h2><p>' + (lab === 'decoder-step' ? 'Read the target probability and cross-entropy loss before and after the optimizer step. Calculating gradients alone leaves both numbers unchanged.' : lab === 'mini-batch' ? 'A mini-batch evaluates several examples at the same weights and averages their gradients before one update.' : lab === 'training-order' ? 'Separate updates evaluate the second example at weights already changed by the first. Reversing the order can therefore change the final forecast.' : concept) + '</p></section>' : '') + '<div class="pathReflection"><h2>Check your understanding</h2><label for="moduleNote">' + reflect + '</label>' +
     '<textarea id="moduleNote" rows="2" placeholder="Your observation, saved in this browser"></textarea>' +
     '<details><summary>Compare your reasoning</summary><p>' + answer + '</p>' +
     (extraReflection && sub >= coreTasks ? '<p><strong>' + extraReflection[0] + '</strong> ' + extraReflection[1] + '</p>' : '') + '</details></div>' +
@@ -72,6 +72,7 @@ function renderModule(route, focusTarget) {
       : previous ? '<a href="' + pathHref(previous.slug) + '">Back to ' + moduleLabel(index - 1) + '</a>'
       : '<a href="./#course">Back to the course outline</a>') + '</div>';
 
+  if (slug === 'training-step') addBiasExperiment(footer);
   if (slug === 'train') pathGet('completeModule').textContent = 'Module 5 · Generate with your model';
   const note = pathGet('moduleNote');
   note.value = entry.note || '';
@@ -84,4 +85,20 @@ function renderModule(route, focusTarget) {
     pathGet('moduleTitle').focus({ preventScroll: true });
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
+}
+
+function addBiasExperiment(footer) {
+  const box = document.createElement('details');
+  box.innerHTML = '<summary>Optional · Try a weight and a bias</summary><p>In this separate one-input model, predict which slider can change the score when the input is zero. Move the weight, then the bias. Switch the input to one and try again.</p>';
+  for (const [name, min, max, initial] of [['Input',0,1,0],['Weight',-3,3,1],['Bias',-3,3,0]]) {
+    box.insertAdjacentHTML('beforeend','<label>'+name+' <input type="range" min="'+min+'" max="'+max+'" value="'+initial+'"></label>');
+  }
+  box.insertAdjacentHTML('beforeend','<p><output></output></p><p>The weight scales the input. The <strong>bias</strong> is an adjustable offset added to the score, even when the input is zero.</p>');
+  function updateScore() {
+    const [input, weight, bias] = [...box.querySelectorAll('input')].map(control => Number(control.value));
+    box.querySelector('output').textContent = 'Score = weight × input + bias = '+weight+' × '+input+' + ('+bias+') = '+(weight*input+bias);
+  }
+  box.oninput = updateScore;
+  updateScore();
+  footer.querySelector('.pathConcept').after(box);
 }

@@ -6,7 +6,7 @@ const coursePath = [
     summary: 'Give each distinct piece of text a reusable ID.',
     explanation: "Two lines begin with \u201cthe\u201d. Predict whether both copies will get the same number.",
     tasks: [["tokenize", "Find a repeated word", "Compare the IDs under the first two copies of \u201cthe\u201d. Then change the last \u201csun\u201d to \u201cmoon\u201d. Which existing ID does the edited word get?"]],
-    concept: "Each piece of text here is a token. Its ID points to an entry in the vocabulary. Reusing the same word reuses its entry.",
+    concept: "Each piece the lab splits out is a <strong>token</strong>. The distinct pieces form its <strong>vocabulary</strong>. A <strong>token ID</strong> identifies one entry, so repeated occurrences of “the” share an ID.",
     reflect: 'If “the” appears three times, how many different IDs does it get?',
     answer: 'One. All three positions use the same vocabulary entry.',
     bridge: 'The model can now look up a token. Next, give it something to predict.'
@@ -16,7 +16,7 @@ const coursePath = [
     summary: 'Turn a sentence into inputs and next-token targets.',
     explanation: "Read the first line. If you start at its second word, which word comes immediately after it?",
     tasks: [["pairs", "Move forward one place", "On the example text, compare \u201cthe \u2192 moon\u201d with \u201cmoon \u2192 rises\u201d. Press Move one word and watch the Input and Target labels slide along the sentence. Which word switched from the right side to the left? If you edited the line, follow its own words."]],
-    concept: "The word on the left is the input and its neighbor is the target. A three-word line supplies two adjacent pairs. Four such lines supply eight. The slider only selects an example. Learning starts in the next module.",
+    concept: "For this bigram model, the word under Input is its whole <strong>context</strong>: the information it can use for this guess. Its neighbor is the <strong>training target</strong>, the next token actually observed. A three-token line supplies two adjacent pairs.",
     reflect: lessons[0].reflect, answer: lessons[0].answer,
     bridge: 'You have an input and a target. Next, use one pair to improve a prediction.'
   },
@@ -25,7 +25,7 @@ const coursePath = [
     summary: 'Watch one known target change scores, probabilities, and loss.',
     explanation: 'The model has seen “moon” followed by “rises”. Before you press anything, predict whether showing it this example once will make “rises” more likely or less likely.',
     tasks: [['training-step', 'Change one prediction', 'With “moon → rises” selected, press Update once. Read just the target probability before and after. Did it move the way you predicted? If you edited the example text earlier, use the displayed pair and predict what will happen to its target instead.']],
-    concept: 'An update changes adjustable numbers called weights. Here those weights are scores for possible next tokens. Softmax turns those scores into probabilities. Loss measures how surprising the target is to the model, so a higher target probability means lower loss. A gradient tells us which direction changes loss, and the learning rate controls how big a step we take.',
+    concept: "In this model, each adjustable <strong>weight</strong> is a raw score, or <strong>logit</strong>, for one possible continuation of an input. <strong>Softmax</strong> converts the row of scores into <strong>probabilities</strong> that sum to one. The target’s <strong>loss</strong> measures how surprising it was. A <strong>gradient</strong> tells how loss changes with a small change in each weight. The <strong>learning rate</strong> scales the adjustment.",
     reflect: 'Does “rises” have to become the top prediction for its loss to fall?',
     answer: 'No. The loss is lower whenever the model assigns “rises” a higher probability, regardless of its rank.',
     bridge: 'One pair gives the model one adjustment. Next, train on all the practice pairs.'
@@ -35,7 +35,7 @@ const coursePath = [
     summary: 'Run an epoch and compare practice loss with held-out loss.',
     explanation: 'One update used a single example. What if the model learns from all the practice pairs? Predict whether its average loss on those pairs will go up or down.',
     tasks: [['train', 'Make one pass through the practice pairs', 'Note the Practice loss. Press Train 1 epoch once and read Practice loss again. Did it move the way you expected? Continue to the next module to sample from these same trained scores.']],
-    concept: 'A pass through the practice examples is an epoch. Practice loss measures how surprising the actual next tokens were on those examples. Held-out loss measures the same thing on separate sentences that never supply an update. We’ll use that distinction to choose weights later.',
+    concept: "A <strong>training step</strong> updates the parameters. An <strong>epoch</strong> covers the whole training set. This lab uses the whole corpus for one step per epoch. Dividing a larger corpus into batches allows many steps per epoch. Practice loss measures surprise on the training examples. Held-out loss measures it on separate examples.",
     reflect: 'Can your practice loss fall while your held-out loss rises?',
     answer: 'Yes. An adjustment can make the observed practice words more likely while making words in unfamiliar examples less likely.',
     bridge: 'You now have trained scores. Next, see what the model can do with them without learning anything new.'
@@ -45,7 +45,7 @@ const coursePath = [
     summary: 'Sample from learned probabilities without updating weights.',
     explanation: "Look at the possible next words. Predict which one you might draw and which word the model will use as its starting point immediately afterward.",
     tasks: [["generate", "Draw two words in a row", "Press Sample a token. Read the word after \u201cAFTER\u201d and compare it with the word just drawn. Press Sample a token again without restarting. Which word supplied the clue for this second draw?"]],
-    concept: "Sampling draws a token using the displayed chances. The new token becomes the input for the following draw. The weights stay fixed throughout.",
+    concept: "Computing a forecast from the current input and weights is a <strong>forward pass</strong>. Using a trained model to make predictions is <strong>inference</strong>. <strong>Sampling</strong> draws a token from the forecast, and that token becomes the next input. Open the optional controls to try <strong>temperature</strong>: a lower value concentrates chances on high-scoring tokens. The weights stay fixed across draws.",
     reflect: lessons[1].reflect, answer: lessons[1].answer,
     bridge: 'What gets sampled depends on what the model practiced. Next, change that practice data.',
     checks: [[1, 'Tokens, targets, and loss']]
@@ -55,7 +55,7 @@ const coursePath = [
     summary: 'See how repeated examples affect what the model predicts.',
     explanation: "A practices the original sentences. B can also practice \u201cthe moon glows\u201d. Predict what adding four copies will do to B\u2019s chance of \u201cglows\u201d after \u201cmoon\u201d.",
     tasks: [["training-data", "Change the number of copies", "Tap a prediction to try four copies, then predict what happens when you remove them. You can also move the slider yourself. Both runs restart automatically with the same settings. Compare A and B on the \u201cglows\u201d row."]],
-    concept: "Repeating an example gives it more influence during training. Open the optional evaluation comparison. Compare how many evaluation sentences each run also saw during training. A score that includes a familiar sentence partly measures performance on material already practiced.",
+    concept: "<strong>Generalization</strong> is the ability to predict well on fresh examples. Repeating a sentence gives it more influence during training. Open the evaluation comparison to see how many evaluation sentences each model practiced. Scores on those familiar sentences tell you less about generalization.",
     reflect: 'Does doing better on an evaluation sentence prove the model generalizes if that sentence was also in training?',
     answer: 'No. The model may simply have learned that exact example. To measure generalization, evaluate on examples the model did not practice.',
     bridge: 'What you practice matters. Next, see why how long you practice matters too.'
@@ -65,7 +65,7 @@ const coursePath = [
     summary: 'Use validation loss to decide which weights to keep.',
     explanation: "Will the last version of a model always predict fresh sentences best? Make a prediction before training.",
     tasks: [["checkpoints", "Choose a version to keep", "Train 40 epochs. Read the loss on fresh sentences at the latest epoch, then slide to an earlier one. Choose the lower-loss version and press Keep this checkpoint. Check your choice against the lowest loss recorded."]],
-    concept: "Each saved version of the weights is a checkpoint. Loss on separate sentences is called validation loss. Inspecting a checkpoint displays its saved results. Keeping one records your choice. Future training continues from the latest epoch.",
+    concept: "A <strong>checkpoint</strong> saves a version of the weights. Compare checkpoints on a <strong>validation set</strong> to choose one. Falling training loss alongside rising validation loss is a sign of <strong>overfitting</strong>. Once you have chosen, a separate <strong>test set</strong> estimates performance on examples kept out of training and selection. You will make that choice in the capstone.",
     reflect: lessons[2].reflect, answer: lessons[2].answer,
     bridge: lessons[2].next
   },
@@ -79,14 +79,14 @@ const coursePath = [
       ...lessons[4].tasks
     ],
     coreTasks: 2,
-    concept: 'A bigram model only sees “gate”, so it gives both sentences the same forecast. Attention lets the model mix in information from earlier positions. In the decoder diagram, a state is just the set of numbers representing a token at that point in the calculation. The state at “gate” can change once the earlier animal contributes to it.',
+    concept: "<strong>Attention</strong> mixes information from visible positions. The <strong>attention weights</strong> are shares computed for this input. Changing “dog” to “cat” changes those shares while the learned <strong>model parameters</strong> stay fixed. In the layers view, an <strong>embedding</strong> turns a token ID into a learned list of numbers. A <strong>hidden state</strong> represents one position during the calculation. At “gate”, its starting numbers match across sentences. After attention brings in the earlier animal, its state can differ. This is the forward pass. During training, the target supplies a loss. <strong>Backpropagation</strong> traces that loss backward to compute gradients. The optimizer then uses them to update the parameters. Try the optional decoder deep dive to run those actions separately.",
     taskNotes: {
-      layers: 'Compare the starting state at “gate” with the state after the first attention update. You do not need to interpret each number.',
-      'decoder-step': 'First the decoder turns token IDs into lists of numbers, mixes in context, and scores the possible next words. This is the forward pass. Once we know the expected next word, we can work backward to see which adjustable numbers affected the error. This is backpropagation.',
+      layers: 'The causal mask allows a position to use itself and earlier positions only. Compare the starting state at “gate” with the state after the first attention update. You do not need to interpret each number.',
+      'decoder-step': 'First the decoder turns token IDs into lists of numbers, mixes in context, and scores the possible next words. This is the forward pass. Once we know the expected next word, we can work backward to see which adjustable numbers affected the error. Press Calculate gradients. Backpropagation carries the loss signal backward to compute the gradients. Then press Apply one update to change the weights.',
       'mini-batch': lessons[4].example,
       'training-order': 'A sequential update changes the starting point for the next gradient calculation. Compare both orders with a mini-batch, which evaluates both examples at the same starting weights.'
     },
-    reflect: lessons[3].reflect, answer: lessons[3].answer,
+    reflect: "The attention shares changed after you swapped the animal. Did the model learn new weights?", answer: "Its parameters stayed fixed. A new input produced new attention weights during the forward pass.",
     extraReflection: [lessons[4].reflect, lessons[4].answer],
     bridge: 'You’ve seen how an earlier word can change a decoder’s prediction. In the capstone, train two decoders from the same starting weights and decide which checkpoint to keep.',
     checks: [[2, 'Generalization and context'], [3, 'Gradients and order']]
