@@ -65,7 +65,9 @@ function render(lab = names[stage]){
  c.innerHTML=(guidedTrain ? button('one','Train 1 epoch')+'<details><summary>Optional · Try L2 regularization</summary><p>L2 adds a penalty for large scores. Try 25 epochs with L2 off, reset, then compare with L2 at 0.20.</p>' : '')+'<label for="reg">L2 regularization · <span id="strength"></span></label><input type="range" id="reg" min="0" max="0.5" step="0.05" value="'+lambda+'">'+(guidedTrain?'':button('one','Train 1 epoch'))+button('many','Train 25 epochs')+button('reset','Reset weights',true)+(guidedTrain?'</details>':hint('With the example corpus, train 25 epochs. Reset, increase L2 to 0.20, and repeat. Which run assigns more probability to unfamiliar continuations?'));
  $('reg').oninput=e=>{lambda=+e.target.value;output()};$('one').onclick=()=>train(1);$('many').onclick=()=>train(25);$('reset').onclick=()=>{initialize();output()};
  }else{
- c.innerHTML='<label for="start">Starting token</label><select id="start">'+model.vocab.map(t=>'<option '+(prompt===t?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select><label for="temp">Temperature · <span id="tval"></span></label><input id="temp" type="range" min=".2" max="2" step=".1" value="'+temp+'">'+button('draw','Sample a token')+button('clear','Restart sequence',true)+hint(model.epoch === 0 ? 'At epoch zero every token is equally likely. <a href="'+(courseRoute(location.hash) ? pathHref('train') : '#train')+'">Train for one epoch</a>, then return to Generate to sample from the learned scores.' : 'Try a low temperature, then raise it and compare the forecast for the same starting token.');
+ const guidedDraw = !!courseRoute(location.hash);
+ c.innerHTML='<label for="start">Starting token</label><select id="start">'+model.vocab.map(t=>'<option '+(prompt===t?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select>'+ (guidedDraw ? button('draw','Sample a token')+'<details><summary>Optional · Try a different temperature or restart</summary><p>Lower temperature favors higher-scoring words more strongly.</p>' : '') +'<label for="temp">Temperature · <span id="tval"></span></label><input id="temp" type="range" min=".2" max="2" step=".1" value="'+temp+'">'+(guidedDraw?'':button('draw','Sample a token'))+button('clear','Restart sequence',true)+hint(model.epoch === 0 ? 'At epoch zero every token is equally likely. <a href="'+(courseRoute(location.hash) ? pathHref('train') : '#train')+'">Train for one epoch</a>, then return to Generate to sample from the learned scores.' : 'Try a low temperature, then raise it and compare the forecast for the same starting token.')+(guidedDraw?'</details>':'');
+ if (guidedDraw) { const extra = c.querySelector('details'); extra.append($('clear')); }
  $('start').onchange=e=>{prompt=e.target.value;sample=[];output()};$('temp').oninput=e=>{temp=+e.target.value;output()};$('clear').onclick=()=>{sample=[];output()};$('draw').onclick=()=>{if(!model.vocab.length)return;let r=Math.random();const p=forecast();let i=p.findIndex(v=>(r-=v)<=0);sample.push(model.vocab[i<0?p.length-1:i]);output()};
  }
  output();
@@ -110,6 +112,11 @@ function route(lab, guided) {
   const base = layers ? 'attention' : ['decoder-step', 'mini-batch', 'training-order'].includes(lab) ? 'training-step' : lab;
   stage = Math.max(0, names.indexOf(base));
   render(lab);
+  if (guided && ['tokenize','pairs','generate','training-data','checkpoints'].includes(lab)) {
+    $('intro').textContent = '';
+    if (lab === 'tokenize') $('controls').querySelector('.hint').textContent = 'One line per sentence. Restore example brings back the original text.';
+    if (lab === 'pairs') $('controls').querySelector('.hint').textContent = 'Each line ends its own sequence. Moving this slider only inspects the text.';
+  }
   if (guided && lab === 'training-step') {
     $('title').textContent = 'Try one update';
     $('intro').textContent = 'Use the word that actually followed as the answer for this example.';

@@ -48,6 +48,13 @@ function setupCheckpoints() {
     button('ckBest','Jump to lowest validation loss',true)+button('ckKeep','Keep this checkpoint',true)+
     '<p id="ckStatus" class="hint" aria-live="polite"></p><label for="ckRef">Compare inspected predictions with</label><select id="ckRef"><option value="best">Lowest validation loss</option><option value="latest">Latest trained epoch</option><option value="initial">Untrained model</option><option value="kept" disabled>My kept checkpoint</option></select>'+
     '<details><summary>Training and validation sentences</summary><p>Training uses “at dawn the moon rises” and “at dusk the sun glows” twice each. Validation uses “at dusk the moon glows” and “at dawn the sun rises” once each. Both splits use the same eight tokens. The model starts at zero logits and trains at learning rate 0.6 with L2 off.</p></details>';
+  const guided = !!courseRoute(location.hash);
+  if (guided) {
+    const settings = c.querySelector('details');
+    settings.querySelector('summary').textContent = 'Optional · Explore training and prediction details';
+    settings.append($('ckOne'), $('ckReset'), c.querySelector('label[for="ckRef"]'), $('ckRef'));
+    $('ckBest').textContent = 'Check against the lowest loss';
+  }
   function renderFrame(){
     const run=checkpointRun, m=run.model, e=run.selected, f=run.frames[e], best=run.frames[run.best];
     const reference={best:run.best,latest:m.epoch,initial:0,kept:run.kept}[$('ckRef').value]??0;
@@ -67,6 +74,12 @@ function setupCheckpoints() {
       '<p class="note">'+(e>run.best&&f.validation>best.validation&&f.training<best.training?'Since epoch '+run.best+', training loss has fallen while validation loss has risen. The model has grown more certain about continuations in the training sentences.':m.epoch===0?'Train to record the first checkpoints.':'Scrub the epoch slider to inspect the recorded weights. Training resumes from the latest epoch.')+'</p>'+
       '<h3>Validation predictions</h3><p class="note">Each row shows the probability of the observed next token. A higher probability means less loss on that pair.</p>'+
       '<div class="dataDistribution" tabindex="0" aria-label="Validation target probability changes"><table class="compare"><thead><tr><th>Pair</th><th>Reference<br>epoch '+reference+'</th><th>Inspected<br>epoch '+e+'</th><th>Change</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+    if (guided) {
+      $('ckBest').hidden = run.kept === null;
+      $('ckKeep').disabled = m.epoch === 0;
+      $('ckStatus').textContent = run.kept === null ? '' : 'Your choice: epoch '+run.kept+'.';
+      out.innerHTML = '<p class="meta">INSPECTING EPOCH '+e+'</p><p class="generated">Loss on fresh sentences: '+f.validation.toFixed(3)+'</p><p class="note">Latest epoch '+m.epoch+': '+run.frames[m.epoch].validation.toFixed(3)+'. Lower is better.</p><details><summary>Optional · Inspect the curves and predictions</summary>'+out.innerHTML+'</details>';
+    }
   }
   $('ckTrain').onclick=()=>{extendCheckpoints(checkpointRun,40);renderFrame()};
   $('ckOne').onclick=()=>{extendCheckpoints(checkpointRun,1);renderFrame()};

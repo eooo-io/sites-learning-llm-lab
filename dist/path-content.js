@@ -4,8 +4,9 @@ const coursePath = [
   {
     slug: 'tokenize', title: 'Turn text into tokens',
     summary: 'Give each distinct piece of text a reusable ID.',
-    explanation: lessons[0].explanation + ' In this lab, a tokenizer splits text into words and punctuation and gives each distinct piece an ID. The ID is a lookup key, not a measure of meaning.',
-    tasks: [lessons[0].tasks[0]],
+    explanation: "Two lines begin with \u201cthe\u201d. Predict whether both copies will get the same number.",
+    tasks: [["tokenize", "Find a repeated word", "Compare the IDs under the first two copies of \u201cthe\u201d. Then change the last \u201csun\u201d to \u201cmoon\u201d. Which existing ID does the edited word get?"]],
+    concept: "Each piece of text here is a token. Its ID points to an entry in the vocabulary. Reusing the same word reuses its entry.",
     reflect: 'If “the” appears three times, how many different IDs does it get?',
     answer: 'One. All three positions use the same vocabulary entry.',
     bridge: 'The model can now look up a token. Next, give it something to predict.'
@@ -13,8 +14,10 @@ const coursePath = [
   {
     slug: 'pairs', title: 'Build training pairs',
     summary: 'Turn a sentence into inputs and next-token targets.',
-    explanation: lessons[0].example + ' Each target is the answer the training text supplies, even when another next word would make sense.',
-    tasks: [lessons[0].tasks[1]], reflect: lessons[0].reflect, answer: lessons[0].answer,
+    explanation: "Read the first line. If you start at its second word, which word comes immediately after it?",
+    tasks: [["pairs", "Move forward one place", "On the example text, compare \u201cthe \u2192 moon\u201d with \u201cmoon \u2192 rises\u201d. Move the slider from example 1 to 2. Which word switched from the right side to the left? If you edited the line, follow its own words."]],
+    concept: "The word on the left is the input and its neighbor is the target. A three-word line supplies two adjacent pairs. Four such lines supply eight. The slider only selects an example. Learning starts in the next module.",
+    reflect: lessons[0].reflect, answer: lessons[0].answer,
     bridge: 'You have an input and a target. Next, use one pair to improve a prediction.'
   },
   {
@@ -40,8 +43,9 @@ const coursePath = [
   {
     slug: 'generate', title: 'Generate one token at a time',
     summary: 'Sample from learned probabilities without updating weights.',
-    explanation: 'Training uses targets to update weights. Generation uses those weights to make a forecast, draws a token from it, and feeds the result back in as the next input. <strong>Temperature</strong> changes how sharply the draw favors high-scoring tokens. It does not change the learned scores.',
-    tasks: [['generate', lessons[1].tasks[2][1], 'Start with “moon” if you used the example corpus. Compare the chance of “rises” before sampling, then restart and try again. A likely token can still lose a draw.']],
+    explanation: "Look at the possible next words. Predict which one you might draw and which word the model will use as its starting point immediately afterward.",
+    tasks: [["generate", "Draw two words in a row", "Press Sample a token. Read the word after \u201cAFTER\u201d and compare it with the word just drawn. Press Sample a token again without restarting. Which word supplied the clue for this second draw?"]],
+    concept: "Sampling draws a token using the displayed chances. The new token becomes the input for the following draw. The weights stay fixed throughout.",
     reflect: lessons[1].reflect, answer: lessons[1].answer,
     bridge: 'What gets sampled depends on what the model practiced. Next, change that practice data.',
     checks: [[1, 'Tokens, targets, and loss']]
@@ -49,8 +53,9 @@ const coursePath = [
   {
     slug: 'training-data', title: 'Change the training data',
     summary: 'See how repeated examples affect what the model predicts.',
-    explanation: 'Repeating an example gives it more influence during training. Compare two runs that differ only in how many times the model sees “the moon glows.” If you add the same sentence to training and evaluation, the result tells you less about how the model handles unfamiliar text.',
-    tasks: [lessons[2].tasks[0]],
+    explanation: "A practices the original sentences. B can also practice \u201cthe moon glows\u201d. Predict what adding four copies will do to B\u2019s chance of \u201cglows\u201d after \u201cmoon\u201d.",
+    tasks: [["training-data", "Change the number of copies", "Start at zero copies. Move Copies to four. Both runs restart automatically with the same settings. Compare A and B on the \u201cglows\u201d row."]],
+    concept: "Repeating an example gives it more influence during training. Open the optional evaluation comparison. Compare how many evaluation sentences each run also saw during training. A score that includes a familiar sentence partly measures performance on material already practiced.",
     reflect: 'Does doing better on an evaluation sentence prove the model generalizes if that sentence was also in training?',
     answer: 'No. The model may simply have learned that exact example. To measure generalization, evaluate on examples the model did not practice.',
     bridge: 'What you practice matters. Next, see why how long you practice matters too.'
@@ -58,8 +63,10 @@ const coursePath = [
   {
     slug: 'checkpoints', title: 'Choose a checkpoint',
     summary: 'Use validation loss to decide which weights to keep.',
-    explanation: lessons[2].explanation + ' ' + lessons[2].example,
-    tasks: [lessons[2].tasks[1]], reflect: lessons[2].reflect, answer: lessons[2].answer,
+    explanation: "Will the last version of a model always predict fresh sentences best? Make a prediction before training.",
+    tasks: [["checkpoints", "Choose a version to keep", "Train 40 epochs. Read the loss on fresh sentences at the latest epoch, then slide to an earlier one. Choose the lower-loss version and press Keep this checkpoint. Check your choice against the lowest loss recorded."]],
+    concept: "Each saved version of the weights is a checkpoint. Loss on separate sentences is called validation loss. Inspecting a checkpoint displays its saved results. Keeping one records your choice. Future training continues from the latest epoch.",
+    reflect: lessons[2].reflect, answer: lessons[2].answer,
     bridge: lessons[2].next
   },
   {
