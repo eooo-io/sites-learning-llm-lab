@@ -74,6 +74,7 @@ function renderModule(route, focusTarget) {
 
   if (slug === 'training-step') addBiasExperiment(footer);
   if (slug === 'train') pathGet('completeModule').textContent = 'Module 5 · Generate with your model';
+  if (slug === 'training-step' || slug === 'train') attachFundamentals(footer, slug);
   const note = pathGet('moduleNote');
   note.value = entry.note || '';
   note.oninput = () => { entry.note = note.value; savePath(); };
