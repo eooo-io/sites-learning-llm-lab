@@ -1,6 +1,6 @@
 const attentionDemo={sentence:"the dog near the gate",selected:4,edit:1,replacement:"cat"};
 const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
-function attend(tokens,position){
+function attend(tokens,position,outputWeights=head.out){
   const visible=tokens.slice(0,position+1);
   const ids=visible.map(t=>Math.max(0,head.vocab.indexOf(t)));
   const query=head.q[ids.at(-1)];
@@ -10,7 +10,7 @@ function attend(tokens,position){
   const scores=dots.map((value,i)=>value/Math.sqrt(query.length)+biases[i]);
   const weights=distribution(scores);
   const mixed=query.map((_,j)=>weights.reduce((s,w,i)=>s+w*values[i][j],0));
-  const logits=head.vocab.slice(1).map((_,i)=>mixed.reduce((s,x,j)=>s+x*head.out[j][i+1],0));
+  const logits=head.vocab.slice(1).map((_,i)=>mixed.reduce((s,x,j)=>s+x*outputWeights[j][i+1],0));
   return {visible,ids,query,keys,values,dots,biases,scores,weights,mixed,logits,probs:distribution(logits)};
 }
 function setupAttention(){
