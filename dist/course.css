@@ -42,3 +42,10 @@ main > [hidden], #experiments > [hidden] { display: none !important; }
 html.courseSite { scroll-behavior: auto; }
 #step[hidden], #resumePath[hidden] { display: none; }
 [data-guided-lab="attention"] #trace, [data-guided-lab="attention"] #openTrace, [data-guided-lab="attention"] #openDecoder { display: none; }
+#pairWalk { position:relative; overflow-x:auto; margin:1rem 0; }
+.wordTrack { display:flex; position:relative; width:max-content; padding-top:2.2rem; }
+.wordTrack b,.wordRoles span { width:5rem; text-align:center; padding:.25rem; overflow-wrap:anywhere; }
+.wordTrack b { border:1px solid var(--eooo-border); }
+.wordRoles { position:absolute; top:0; left:0; display:flex; transition:transform .28s ease-out; }
+.wordRoles span { color:var(--eooo-accent); font-weight:650; border-bottom:2px solid currentColor; }
+@media(prefers-reduced-motion:reduce){.wordRoles{transition:none}}

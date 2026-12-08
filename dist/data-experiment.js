@@ -28,6 +28,23 @@ function setupDataExperiment() {
       settings.append(controls.querySelector('label[for="'+id+'"]'), $(id));
     }
   }
+  let lastChance = null;
+  let trial = null;
+  if (guided) {
+    controls.insertAdjacentHTML('afterbegin','<fieldset id="predictionBox"><legend id="predictionQuestion"></legend>' +
+      ['More likely','Less likely','About the same'].map(label => '<button class="btn secondary" type="button">'+label+'</button>').join('') +
+      '</fieldset><p role="status" id="predictionReadout"></p>');
+    for (const choice of $('predictionBox').querySelectorAll('button')) {
+      choice.onclick = () => {
+        if (lastChance === null) return;
+        const copiesBefore = Number($('copies').value);
+        const copiesAfter = copiesBefore === 0 ? 4 : 0;
+        trial = { label: choice.textContent, before: lastChance, copiesBefore, copiesAfter };
+        $('copies').value = copiesAfter;
+        renderComparison();
+      };
+    }
+  }
   let trained, lastSettings, prompt='moon';
   function renderComparison(){
     const base=$('baseText').value, extra=$('extraText').value;
@@ -44,11 +61,27 @@ function setupDataExperiment() {
       $('dataPrompt').value=prompt;
     }
     const {a,b}=trained;
+    if (guided) {
+      lastChance = null;
+      $('predictionBox').hidden = true;
+      $('predictionReadout').textContent = '';
+    }
     if(!a.train.length){result.textContent='Add at least two tokens on one line of the original corpus to compare the runs.';return}
     if(copies && tokenize(extra).length<2){result.textContent='Enter at least two tokens in the counterexample, or set its copies to zero.';return}
     const input=a.ids.get(prompt);
     const pa=distribution(a.logits[input]),pb=distribution(b.logits[input]);
     const pct=n=>(100*n).toFixed(1)+'%';
+    if (guided && b.ids.has('glows')) {
+      lastChance = pb[b.ids.get('glows')];
+      const goal = copies === 0 ? 'add four copies' : 'remove the extra copies';
+      $('predictionQuestion').textContent = 'If you '+goal+', will B make “glows” more likely after “'+prompt+'”?';
+      $('predictionBox').hidden = false;
+      if (trial) {
+        const change = Math.round(lastChance*1000) - Math.round(trial.before*1000);
+        const observed = change > 0 ? 'More likely' : change < 0 ? 'Less likely' : 'About the same';
+        $('predictionReadout').textContent = 'You chose “'+trial.label+'”. With '+trial.copiesBefore+' → '+trial.copiesAfter+' copies, B’s chance of “glows” went from '+pct(trial.before)+' to '+pct(lastChance)+'. '+(observed===trial.label?'That matches your prediction.':'Compare the “glows” row for A and B. Which model practiced the added sentence more often?');
+      }
+    }
     const pp=n=>(n>0?'+':'')+(100*n).toFixed(1);
     const words=a.vocab.map((t,i)=>({t,i})).sort((x,y)=>Math.max(pa[y.i],pb[y.i])-Math.max(pa[x.i],pb[x.i]));
     const header='<tr><th>Next token</th><th>A · original</th><th>B · edited</th><th>Δ pp</th></tr>';
@@ -74,7 +107,7 @@ function setupDataExperiment() {
       start.replaceWith(details);
     }
   }
-  for(const id of ['baseText','extraText','copies','sharedEpoch','evalText'])$(id).oninput=renderComparison;
-  $('dataPrompt').onchange=e=>{prompt=e.target.value;renderComparison()};
+  for(const id of ['baseText','extraText','copies','sharedEpoch','evalText'])$(id).oninput=()=>{trial=null;renderComparison()};
+  $('dataPrompt').onchange=e=>{trial=null;prompt=e.target.value;renderComparison()};
   renderComparison();
 }

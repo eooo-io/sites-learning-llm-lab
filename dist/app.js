@@ -59,6 +59,14 @@ function render(lab = names[stage]){
  $('corpus').value=corpus;$('corpus').oninput=e=>{corpus=e.target.value;initialize();output()};$('restore').onclick=()=>{corpus=seed;initialize();render()};
  }else if(stage===1){
  c.innerHTML='<label for="example">Example <span id="pairnum"></span></label><input id="example" type="range" min="0" max="'+Math.max(0,model.train.length-1)+'" value="'+context+'">'+hint('Slide one position forward. Sentence boundaries end the sequence.');
+ if (courseRoute(location.hash)) {
+   c.insertAdjacentHTML('afterbegin','<div id="pairWalk"></div>'+button('pairMove','Move one word'));
+   $('pairMove').onclick = () => {
+     if (context < model.train.length - 1) context++;
+     $('example').value = context;
+     output();
+   };
+ }
  $('example').oninput=e=>{context=+e.target.value;output()};
  }else if(stage===2){
  const guidedTrain = courseRoute(location.hash)?.module.slug === 'train';
@@ -79,14 +87,38 @@ function chart(){
  const coords=i=>history.map((v,j)=>((4+292*j/Math.max(1,history.length-1)).toFixed(2))+','+(119-112*v[i]/max).toFixed(2)).join(' ');
  return '<svg class="plot" role="img" aria-label="Loss versus epochs. Lower is better." viewBox="0 0 300 125" preserveAspectRatio="none"><path d="M4 7v112h292M4 63h292" fill="none" stroke="var(--eooo-dark-border)"/>'+[0,1].filter(i=>history[0][i]!==null).map(i=>'<polyline fill="none" stroke="'+(i?'var(--eooo-signal)':'var(--eooo-paper)')+'" stroke-width="2.6" '+(i?'stroke-dasharray="5 3"':'')+' points="'+coords(i)+'"/>').join('')+'</svg>';
 }
+function drawPairWalk() {
+  const panel = $('pairWalk');
+  if (!panel) return;
+  let index = context;
+  $('pairMove').disabled = context >= model.train.length - 1;
+  for (const [lineNumber, line] of corpus.split('\n').entries()) {
+    const words = tokenize(line);
+    if (index >= words.length - 1) {
+      index -= Math.max(0, words.length - 1);
+      continue;
+    }
+    if (panel.dataset.line !== String(lineNumber)) {
+      panel.dataset.line = lineNumber;
+      panel.innerHTML = '<div class="wordTrack"><div class="wordRoles"><span>Input</span><span>Target</span></div>' +
+        words.map(word => '<b>'+esc(word)+'</b>').join('') + '</div>';
+    }
+    panel.querySelector('.wordRoles').style.transform = 'translateX('+index*50+'%)';
+    const cell = panel.querySelectorAll('b')[index];
+    panel.scrollLeft = Math.max(0, cell.offsetLeft - panel.clientWidth / 4);
+    $('pairMove').textContent = index === words.length - 2 && context < model.train.length - 1 ? 'Next sentence' : 'Move one word';
+    return;
+  }
+  panel.textContent = '';
+}
 function output(){
  const m=model,out=$('result'),chip=(t,id)=>'<span class="chip">'+esc(t)+'<small>ID '+id+'</small></span>';
  if(stage===0){const tokens=tokenize(corpus);
  out.innerHTML='<div class="tokens">'+tokens.slice(0,32).map(t=>chip(t,m.ids.get(t))).join('')+'</div><div class="meta">'+tokens.length+' TOKENS &nbsp;/&nbsp; '+m.vocab.length+' UNIQUE</div><p class="note">'+(tokens.length>32?'Showing the first 32 tokens. ':tokens.length?'':'Type some text to see its tokens. ')+'The ID identifies the token. Its numerical size carries no meaning.</p>';}
- if(stage===1){const pair=m.train[context];$('pairnum').textContent=pair?(context+1)+' of '+m.train.length:'0';out.innerHTML=pair?'<p class="meta">INPUT TOKEN</p>'+chip(m.vocab[pair[0]],pair[0])+'<p class="meta">NEXT-TOKEN TARGET</p>'+chip(m.vocab[pair[1]],pair[1])+'<p class="note">Training rewards the model for assigning more probability to “'+esc(m.vocab[pair[1]])+'” after “'+esc(m.vocab[pair[0]])+'”.</p>':'Add two tokens on the same line in Tokenize.';}
+ if(stage===1){drawPairWalk();const pair=m.train[context];$('pairnum').textContent=pair?(context+1)+' of '+m.train.length:'0';out.innerHTML=pair?'<p class="meta">INPUT TOKEN</p>'+chip(m.vocab[pair[0]],pair[0])+'<p class="meta">NEXT-TOKEN TARGET</p>'+chip(m.vocab[pair[1]],pair[1])+'<p class="note">Training rewards the model for assigning more probability to “'+esc(m.vocab[pair[1]])+'” after “'+esc(m.vocab[pair[0]])+'”.</p>':'Add two tokens on the same line in Tokenize.';}
  if(stage===2){$('strength').textContent=lambda.toFixed(2);const last=m.history.at(-1),fmt=v=>v===null?'N/A':v.toFixed(3);
  out.innerHTML='<p class="meta">EPOCH '+m.epoch+' · LOSS IN NATS</p>'+chart()+'<span class="curvekey">━━ Practice &nbsp; '+fmt(last[0])+'</span><span class="curvekey">┄┄ Held-out &nbsp; '+fmt(last[1])+'</span><p class="note">Held-out text: “the moon glows” and “the sun rises”. Scoring '+m.valid.length+' of 4 pairs with known tokens.</p>'+(m.train.length?'':'<p>Add a line with at least two tokens to train.</p>');}
- if(stage===3){$('tval').textContent=temp.toFixed(1);if(!m.vocab.length){out.textContent='Add practice text in Tokenize to start.';return}
+ if(stage===3){if(courseRoute(location.hash)) $('intro').textContent = model.epoch ? 'Your model has trained for '+model.epoch+' '+(model.epoch===1?'epoch':'epochs')+'. The bars show its next-token chances after “'+(sample.at(-1)||prompt)+'”.' : 'Your model is at epoch zero. Train it in Module 4 to bring its learned chances here.'; $('tval').textContent=temp.toFixed(1);if(!m.vocab.length){out.textContent='Add practice text in Tokenize to start.';return}
  const ranked=forecast().map((p,i)=>[p,m.vocab[i]]).sort((a,b)=>b[0]-a[0]);
  out.innerHTML='<p class="generated">'+[prompt,...sample].map(esc).join(' ')+'</p><p class="meta">AFTER “'+esc(sample.at(-1)||prompt)+'” · EPOCH '+m.epoch+'</p>'+ranked.slice(0,6).map(([p,t])=>'<div class="pair"><span>'+esc(t)+'</span><span>'+(100*p).toFixed(1)+'%</span></div><div class="track"><i style="width:'+100*p+'%"></i></div>').join('')+(ranked.length>6?'<div class="meta">TOP 6 TOKENS SHOWN</div>':'');}
 }
@@ -113,7 +145,7 @@ function route(lab, guided) {
   stage = Math.max(0, names.indexOf(base));
   render(lab);
   if (guided && ['tokenize','pairs','generate','training-data','checkpoints'].includes(lab)) {
-    $('intro').textContent = '';
+    if (lab !== 'generate') $('intro').textContent = lab === 'training-data' ? 'Two fresh models start from the same weights and use your practice text. Each change reruns both so you can compare them.' : '';
     if (lab === 'tokenize') $('controls').querySelector('.hint').textContent = 'One line per sentence. Restore example brings back the original text.';
     if (lab === 'pairs') $('controls').querySelector('.hint').textContent = 'Each line ends its own sequence. Moving this slider only inspects the text.';
   }

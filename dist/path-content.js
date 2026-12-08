@@ -15,7 +15,7 @@ const coursePath = [
     slug: 'pairs', title: 'Build training pairs',
     summary: 'Turn a sentence into inputs and next-token targets.',
     explanation: "Read the first line. If you start at its second word, which word comes immediately after it?",
-    tasks: [["pairs", "Move forward one place", "On the example text, compare \u201cthe \u2192 moon\u201d with \u201cmoon \u2192 rises\u201d. Move the slider from example 1 to 2. Which word switched from the right side to the left? If you edited the line, follow its own words."]],
+    tasks: [["pairs", "Move forward one place", "On the example text, compare \u201cthe \u2192 moon\u201d with \u201cmoon \u2192 rises\u201d. Press Move one word and watch the Input and Target labels slide along the sentence. Which word switched from the right side to the left? If you edited the line, follow its own words."]],
     concept: "The word on the left is the input and its neighbor is the target. A three-word line supplies two adjacent pairs. Four such lines supply eight. The slider only selects an example. Learning starts in the next module.",
     reflect: lessons[0].reflect, answer: lessons[0].answer,
     bridge: 'You have an input and a target. Next, use one pair to improve a prediction.'
@@ -54,7 +54,7 @@ const coursePath = [
     slug: 'training-data', title: 'Change the training data',
     summary: 'See how repeated examples affect what the model predicts.',
     explanation: "A practices the original sentences. B can also practice \u201cthe moon glows\u201d. Predict what adding four copies will do to B\u2019s chance of \u201cglows\u201d after \u201cmoon\u201d.",
-    tasks: [["training-data", "Change the number of copies", "Start at zero copies. Move Copies to four. Both runs restart automatically with the same settings. Compare A and B on the \u201cglows\u201d row."]],
+    tasks: [["training-data", "Change the number of copies", "Tap a prediction to try four copies, then predict what happens when you remove them. You can also move the slider yourself. Both runs restart automatically with the same settings. Compare A and B on the \u201cglows\u201d row."]],
     concept: "Repeating an example gives it more influence during training. Open the optional evaluation comparison. Compare how many evaluation sentences each run also saw during training. A score that includes a familiar sentence partly measures performance on material already practiced.",
     reflect: 'Does doing better on an evaluation sentence prove the model generalizes if that sentence was also in training?',
     answer: 'No. The model may simply have learned that exact example. To measure generalization, evaluate on examples the model did not practice.',

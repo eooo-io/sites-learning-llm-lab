@@ -72,6 +72,7 @@ function renderModule(route, focusTarget) {
       : previous ? '<a href="' + pathHref(previous.slug) + '">Back to ' + moduleLabel(index - 1) + '</a>'
       : '<a href="./#course">Back to the course outline</a>') + '</div>';
 
+  if (slug === 'train') pathGet('completeModule').textContent = 'Module 5 · Generate with your model';
   const note = pathGet('moduleNote');
   note.value = entry.note || '';
   note.oninput = () => { entry.note = note.value; savePath(); };
