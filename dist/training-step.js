@@ -10,6 +10,7 @@ function onePairUpdate(scores, target, rate) {
 
 function setupTrainingStep() {
   const controls = $('controls'), result = $('result');
+  const guided = courseRoute(location.hash)?.module.slug === 'training-step';
   if (!model.train.length) {
     controls.innerHTML = '<p>Add two tokens on one line in <a href="#tokenize">Tokenize</a> to create a training pair.</p>';
     result.textContent = 'Waiting for a training pair.';
@@ -39,6 +40,10 @@ function setupTrainingStep() {
     const w=esc(model.vocab[target]), lr=rate();
     const u=onePairUpdate(scores,target,lr);
     const baseline='<p class="meta">BASELINE · EPOCH '+model.epoch+'</p><p class="generated">'+esc(model.vocab[input])+' → '+w+'</p>';
+    if (guided && !revealed) {
+      result.innerHTML = baseline + '<p class="note">Chance of “' + w + '” before the update <b>' + pct(u.before[target]) + '</b></p>';
+      return;
+    }
     if(!revealed){
       result.innerHTML=baseline+'<p class="note">Target probability <b>'+pct(u.before[target])+'</b> · pair loss <b>'+f(u.lossBefore)+'</b> nats.</p>'+
       '<table class="compare"><thead><tr><th>Candidate</th><th>Score</th><th>Probability</th></tr></thead><tbody>'+scores.map((z,i)=>'<tr><th>'+esc(model.vocab[i])+'</th><td>'+f(z)+'</td><td>'+pct(u.before[i])+'</td></tr>').join('')+'</tbody></table><p class="note">The score is an adjustable number. Softmax turns the whole row of scores into chances that add up to 100%. Loss measures surprise at the target: the smaller its chance, the larger the loss. Choose Update once and compare the target’s chance and loss.</p>';
@@ -58,11 +63,25 @@ function setupTrainingStep() {
       const guess=guesses[i], direction=directions[i];
       return '<tr><th scope="row">'+esc(model.vocab[i])+'</th><td>'+f(v.gradient[i])+'</td><td>'+f(z)+' → '+f(v.afterScores[i])+'</td><td>'+pct(v.before[i])+' → '+pct(v.after[i])+'</td><td>'+direction+(guess?' · '+(guess===direction?'correct':'guessed '+guess.toLowerCase()):'')+'</td></tr>';
     }).join('');
+    if (guided) {
+      result.innerHTML = baseline + '<p class="note">Chance of “' + w + '” <b>' + pct(v.before[target]) + ' → ' + pct(v.after[target]) + '</b></p>' +
+        '<details><summary>See the scores and loss</summary><p class="note">Loss ' + f(v.lossBefore) + ' → ' + f(v.lossAfter) + '</p><p class="note">' + reading + '</p>' +
+        (answered ? '<p class="note">' + correct + ' of ' + answered + ' predicted directions correct.</p>' : '') +
+        '<div class="sgdScroll" tabindex="0" aria-label="Score changes by candidate"><table class="compare"><thead><tr><th>Candidate</th><th>Gradient</th><th>Score</th><th>Probability</th><th>Direction</th></tr></thead><tbody>' + perToken + '</tbody></table></div></details>';
+      return;
+    }
     result.innerHTML=baseline+'<p class="meta">APPLIED LEARNING RATE '+used.toFixed(2)+'</p><p class="note">Target probability <b>'+pct(v.before[target])+' → '+pct(v.after[target])+'</b><br>Pair loss <b>'+f(v.lossBefore)+' → '+f(v.lossAfter)+'</b> nats</p>'+
       '<p class="note">'+reading+'</p><p class="note">'+(answered?correct+' of '+answered+' predicted directions correct.':'No directions predicted for this pair.')+'</p>'+
       '<div class="sgdScroll" tabindex="0" aria-label="Score changes by candidate"><table class="compare"><thead><tr><th>Candidate</th><th>Gradient</th><th>Score</th><th>Probability</th><th>Direction</th></tr></thead><tbody>'+perToken+'</tbody></table></div>'+
       '<details><summary>How this update works</summary><p>For each candidate, the gradient is its starting probability minus its target label (1 for “'+w+'”, 0 for the others). Subtract learning rate × gradient from the starting score. Softmax converts the updated scores to probabilities. Pair loss is −ln(target probability).</p><p>Only the score row for “'+esc(model.vocab[input])+'” participates. This experiment uses one example with no regularization. Its loss measures that example alone.</p></details>'+
       '<h3>Replay comparison</h3><table class="compare"><thead><tr><th>Rate</th><th>P('+w+')</th><th>Pair loss</th></tr></thead><tbody>'+[...trials.values()].map(t=>'<tr><th>'+t.rate.toFixed(2)+'</th><td>'+pct(t.update.after[target])+'</td><td>'+f(t.update.lossAfter)+'</td></tr>').join('')+'</tbody></table>';
+  }
+  if (guided) {
+    const details = document.createElement('details');
+    details.innerHTML = '<summary>Optional · Explore score directions and step size</summary><p>The learning rate sets the size of the adjustment. Predict which scores move, then replay at a different rate.</p>';
+    const rateLabel = controls.querySelector('label[for="sgdRate"]');
+    controls.insertBefore(details, rateLabel);
+    details.append(rateLabel, $('sgdRate'), $('guessRows').closest('fieldset'));
   }
   $('sgdPair').value=String(chosen);
   $('sgdPair').onchange=e=>{chosen=Number(e.target.value);resetPair()};

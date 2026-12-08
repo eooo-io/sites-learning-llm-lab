@@ -35,7 +35,7 @@ function renderOutline() {
 }
 function renderModule(route, focusTarget) {
   const { index, module, task } = route;
-  const { slug, title, explanation, tasks, reflect, answer, bridge, checks, extraReflection } = module;
+  const { slug, title, explanation, tasks, reflect, answer, bridge, checks, extraReflection, concept, coreTasks = tasks.length } = module;
   const sub = tasks.indexOf(task), [lab, actionTitle, action] = task;
   const entry = pathNotebook[slug] ??= {};
   pathNotebook.last = slug;
@@ -46,29 +46,29 @@ function renderModule(route, focusTarget) {
     '<div class="pathTopline"><span class="eyebrow">' + moduleLabel(index) + ' of ' + coursePath.length + '</span><a href="./#course">Course outline</a></div>' +
     '<progress aria-label="Position in the course" max="' + coursePath.length + '" value="' + (index + 1) + '"></progress>' +
     '<h1 id="moduleTitle" tabindex="-1">' + title + '</h1><p class="moduleExplanation">' + explanation + '</p>' +
-    (tasks.length > 1 ? '<details class="pathSubsteps"><summary>Experiments in this module</summary><ol>' + tasks.map(([id, label]) =>
+    (tasks.length > 1 ? '<details class="pathSubsteps"><summary>Optional decoder deep dives</summary><p>After the two guided experiments, follow the error backward and see how training examples combine.</p><ol>' + tasks.slice(coreTasks).map(([id, label]) =>
       '<li><a href="' + pathHref(slug, id) + '"' + (lab === id ? ' aria-current="step"' : '') + '>' + label + '</a></li>').join('') + '</ol></details>' : '');
 
   const instruction = pathGet('guidedTask');
   instruction.hidden = false;
-  instruction.innerHTML = '<div class="eyebrow">' + (tasks.length > 1 ? 'EXPERIMENT ' + (sub + 1) + ' OF ' + tasks.length : 'TRY IT') + '</div>' +
+  instruction.innerHTML = '<div class="eyebrow">' + (sub >= coreTasks ? 'OPTIONAL DEEP DIVE' : coreTasks > 1 ? 'EXPERIMENT ' + (sub + 1) + ' OF ' + coreTasks : 'TRY IT') + '</div>' +
     '<h2>' + actionTitle + '</h2>' + (module.taskNotes?.[lab] ? '<p>' + module.taskNotes[lab] + '</p>' : '') + '<p>' + action + '</p>';
 
-  const nextSub = tasks[sub + 1], previousSub = tasks[sub - 1];
+  const nextSub = sub + 1 === coreTasks ? null : tasks[sub + 1], previousSub = tasks[sub - 1];
   const previous = coursePath[index - 1], next = coursePath[index + 1];
   const footer = pathGet('moduleFinish');
-  footer.innerHTML = '<div class="pathReflection"><h2>Check your understanding</h2><label for="moduleNote">' + reflect + '</label>' +
+  footer.innerHTML = (concept ? '<details class="pathChecks"><summary>What just happened?</summary><p>' + concept + '</p></details>' : '') + '<div class="pathReflection"><h2>Check your understanding</h2><label for="moduleNote">' + reflect + '</label>' +
     '<textarea id="moduleNote" rows="2" placeholder="Your observation, saved in this browser"></textarea>' +
     '<details><summary>Compare your reasoning</summary><p>' + answer + '</p>' +
-    (extraReflection ? '<p><strong>' + extraReflection[0] + '</strong> ' + extraReflection[1] + '</p>' : '') + '</details></div>' +
+    (extraReflection && sub >= coreTasks ? '<p><strong>' + extraReflection[0] + '</strong> ' + extraReflection[1] + '</p>' : '') + '</details></div>' +
     (checks && !nextSub ? '<details class="pathChecks"><summary>Optional knowledge checks</summary><ul>' + checks.map(([id, label]) =>
       '<li><a href="checks.html#' + id + '">' + label + '</a></li>').join('') + '</ul></details>' : '') +
-    '<p class="lessonTransition">' + (nextSub ? 'Try the next experiment before moving on to the capstone.' : bridge) + '</p>' +
+    '<p class="lessonTransition">' + (nextSub ? (sub >= coreTasks ? 'Continue the optional deep dive, or go straight to the capstone.' : 'Now find where the earlier word first changes the decoder’s prediction.') : bridge) + '</p>' +
     '<div class="pathActions">' +
       (nextSub ? '<a class="lessonStart" href="' + pathHref(slug, nextSub[0]) + '">Next experiment · ' + nextSub[1] + '</a>'
         : '<a class="lessonStart" id="completeModule" href="' + (next ? pathHref(next.slug) : 'capstone.html') + '">' +
           (next ? 'Continue to ' + moduleLabel(index + 1) + ' · ' + next.title : 'Finish Module 8 and start the capstone') + '</a>') +
-    (previousSub ? '<a href="' + pathHref(slug, previousSub[0]) + '">Previous experiment</a>'
+    (sub >= coreTasks && nextSub ? '<a href="capstone.html">Go to the capstone</a>' : '') + (previousSub ? '<a href="' + pathHref(slug, previousSub[0]) + '">Previous experiment</a>'
       : previous ? '<a href="' + pathHref(previous.slug) + '">Back to ' + moduleLabel(index - 1) + '</a>'
       : '<a href="./#course">Back to the course outline</a>') + '</div>';
 

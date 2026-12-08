@@ -61,7 +61,8 @@ function render(lab = names[stage]){
  c.innerHTML='<label for="example">Example <span id="pairnum"></span></label><input id="example" type="range" min="0" max="'+Math.max(0,model.train.length-1)+'" value="'+context+'">'+hint('Slide one position forward. Sentence boundaries end the sequence.');
  $('example').oninput=e=>{context=+e.target.value;output()};
  }else if(stage===2){
- c.innerHTML='<label for="reg">L2 regularization · <span id="strength"></span></label><input type="range" id="reg" min="0" max="0.5" step="0.05" value="'+lambda+'">'+button('one','Train 1 epoch')+button('many','Train 25 epochs')+button('reset','Reset weights',true)+hint('With the example corpus, train 25 epochs. Reset, increase L2 to 0.20, and repeat. Which run assigns more probability to unfamiliar continuations?');
+ const guidedTrain = courseRoute(location.hash)?.module.slug === 'train';
+ c.innerHTML=(guidedTrain ? button('one','Train 1 epoch')+'<details><summary>Optional · Try L2 regularization</summary><p>L2 adds a penalty for large scores. Try 25 epochs with L2 off, reset, then compare with L2 at 0.20.</p>' : '')+'<label for="reg">L2 regularization · <span id="strength"></span></label><input type="range" id="reg" min="0" max="0.5" step="0.05" value="'+lambda+'">'+(guidedTrain?'':button('one','Train 1 epoch'))+button('many','Train 25 epochs')+button('reset','Reset weights',true)+(guidedTrain?'</details>':hint('With the example corpus, train 25 epochs. Reset, increase L2 to 0.20, and repeat. Which run assigns more probability to unfamiliar continuations?'));
  $('reg').oninput=e=>{lambda=+e.target.value;output()};$('one').onclick=()=>train(1);$('many').onclick=()=>train(25);$('reset').onclick=()=>{initialize();output()};
  }else{
  c.innerHTML='<label for="start">Starting token</label><select id="start">'+model.vocab.map(t=>'<option '+(prompt===t?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select><label for="temp">Temperature · <span id="tval"></span></label><input id="temp" type="range" min=".2" max="2" step=".1" value="'+temp+'">'+button('draw','Sample a token')+button('clear','Restart sequence',true)+hint(model.epoch === 0 ? 'At epoch zero every token is equally likely. <a href="'+(courseRoute(location.hash) ? pathHref('train') : '#train')+'">Train for one epoch</a>, then return to Generate to sample from the learned scores.' : 'Try a low temperature, then raise it and compare the forecast for the same starting token.');
@@ -102,9 +103,22 @@ function drawArt(){
 window.addEventListener('themechange', drawArt);
 function route(lab, guided) {
   const layers = lab === 'layers';
+  $('experiments').dataset.guidedLab = guided ? lab : '';
+  if (guided && (lab === 'attention' || layers)) {
+    Object.assign(attentionDemo, { sentence: 'the dog near the gate', selected: 4, edit: 1, replacement: layers ? 'cat' : 'dog' });
+  }
   const base = layers ? 'attention' : ['decoder-step', 'mini-batch', 'training-order'].includes(lab) ? 'training-step' : lab;
   stage = Math.max(0, names.indexOf(base));
   render(lab);
+  if (guided && lab === 'training-step') {
+    $('title').textContent = 'Try one update';
+    $('intro').textContent = 'Use the word that actually followed as the answer for this example.';
+  }
+  if (guided && lab === 'train') $('intro').textContent = 'The Practice line measures the examples the model learns from. Compare its value before and after one pass.';
+  if (guided && lab === 'attention') {
+    $('intro').textContent = 'Both sentences end at “gate”. Keep that position selected as you change the earlier word.';
+    $('openDecoder').hidden = $('openTrace').hidden = true;
+  }
   if (layers && guided) $('trace').querySelector('.fullModel').open = true;
   else if (layers) $('openDecoder').click();
 }

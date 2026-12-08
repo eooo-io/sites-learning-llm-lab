@@ -20,8 +20,9 @@ const coursePath = [
   {
     slug: 'training-step', title: 'Follow one weight update',
     summary: 'Watch one known target change scores, probabilities, and loss.',
-    explanation: lessons[1].explanation + ' ' + lessons[1].example,
-    tasks: [lessons[1].tasks[0]],
+    explanation: 'The model has seen “moon” followed by “rises”. Before you press anything, predict whether showing it this example once will make “rises” more likely or less likely.',
+    tasks: [['training-step', 'Change one prediction', 'With “moon → rises” selected, press Update once. Read just the target probability before and after. Did it move the way you predicted? If you edited the example text earlier, use the displayed pair and predict what will happen to its target instead.']],
+    concept: 'An update changes adjustable numbers called weights. Here those weights are scores for possible next tokens. Softmax turns those scores into probabilities. Loss measures how surprising the target is to the model, so a higher target probability means lower loss. A gradient tells us which direction changes loss, and the learning rate controls how big a step we take.',
     reflect: 'Does “rises” have to become the top prediction for its loss to fall?',
     answer: 'No. The loss is lower whenever the model assigns “rises” a higher probability, regardless of its rank.',
     bridge: 'One pair gives the model one adjustment. Next, train on all the practice pairs.'
@@ -29,8 +30,9 @@ const coursePath = [
   {
     slug: 'train', title: 'Train on the whole corpus',
     summary: 'Run an epoch and compare practice loss with held-out loss.',
-    explanation: 'An <strong>epoch</strong> is a pass through the practice examples. Instead of replaying one pair, this experiment uses the whole corpus to adjust scores. It also measures <strong>held-out loss</strong> on separate text that never supplies an update.',
-    tasks: [['train', lessons[1].tasks[1][1], 'Leave L2 at zero and select Train 1 epoch. Compare practice loss with held-out loss. Continue to the next module to sample from these same trained scores.']],
+    explanation: 'One update used a single example. What if the model learns from all the practice pairs? Predict whether its average loss on those pairs will go up or down.',
+    tasks: [['train', 'Make one pass through the practice pairs', 'Note the Practice loss. Press Train 1 epoch once and read Practice loss again. Did it move the way you expected? Continue to the next module to sample from these same trained scores.']],
+    concept: 'A pass through the practice examples is an epoch. Practice loss measures how surprising the actual next tokens were on those examples. Held-out loss measures the same thing on separate sentences that never supply an update. We’ll use that distinction to choose weights later.',
     reflect: 'Can your practice loss fall while your held-out loss rises?',
     answer: 'Yes. An adjustment can make the observed practice words more likely while making words in unfamiliar examples less likely.',
     bridge: 'You now have trained scores. Next, see what the model can do with them without learning anything new.'
@@ -63,17 +65,23 @@ const coursePath = [
   {
     slug: 'attention', title: 'Use earlier words as context',
     summary: 'Follow information and gradients through a tiny decoder.',
-    explanation: lessons[3].explanation + ' ' + lessons[3].example,
-    tasks: [...lessons[3].tasks, ...lessons[4].tasks],
+    explanation: 'Read “the dog near the gate” and “the cat near the gate”. The last word stays the same. Predict what happens to the chance of “barks” when only the animal changes.',
+    tasks: [
+      ['attention', 'Change only the animal', 'At “gate”, change Replace with from “dog” to “cat”. Find “barks” and compare its chance in Original and Edited.'],
+      ['layers', 'Find where the clue enters', 'Keep the same dog and cat sentences. Predict whether the numbers at “gate” differ before or after the first attention update. Compare that one position in the decoder diagram.'],
+      ...lessons[4].tasks
+    ],
+    coreTasks: 2,
+    concept: 'A bigram model only sees “gate”, so it gives both sentences the same forecast. Attention lets the model mix in information from earlier positions. In the decoder diagram, a state is just the set of numbers representing a token at that point in the calculation. The state at “gate” can change once the earlier animal contributes to it.',
     taskNotes: {
-      layers: 'The two inputs start with an identical state at “gate”. Follow both states through the decoder to see where information from the earlier animal first changes that state.',
-      'decoder-step': lessons[4].explanation,
+      layers: 'Compare the starting state at “gate” with the state after the first attention update. You do not need to interpret each number.',
+      'decoder-step': 'First the decoder turns token IDs into lists of numbers, mixes in context, and scores the possible next words. This is the forward pass. Once we know the expected next word, we can work backward to see which adjustable numbers affected the error. This is backpropagation.',
       'mini-batch': lessons[4].example,
       'training-order': 'A sequential update changes the starting point for the next gradient calculation. Compare both orders with a mini-batch, which evaluates both examples at the same starting weights.'
     },
     reflect: lessons[3].reflect, answer: lessons[3].answer,
     extraReflection: [lessons[4].reflect, lessons[4].answer],
-    bridge: 'You have followed a decoder prediction and its gradients. In the capstone, train two decoders from the same starting weights and defend which checkpoint you keep.',
+    bridge: 'You’ve seen how an earlier word can change a decoder’s prediction. In the capstone, train two decoders from the same starting weights and decide which checkpoint to keep.',
     checks: [[2, 'Generalization and context'], [3, 'Gradients and order']]
   }
 ];

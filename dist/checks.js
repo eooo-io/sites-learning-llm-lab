@@ -1,4 +1,4 @@
-const checkAfter = [5, 8, 8], checkContinue = ['./#learn/training-data', './#learn/attention/decoder-step', 'capstone.html'];
+const checkAfter = [5, 8, 8], checkContinue = ['./#learn/training-data', 'capstone.html', 'capstone.html'];
 const get=id=>document.getElementById(id),key='llm-lab-checks-v1';
 let records={};try{records=JSON.parse(localStorage.getItem(key))||{}}catch{}
 function persist(){try{localStorage.setItem(key,JSON.stringify(records))}catch{}}

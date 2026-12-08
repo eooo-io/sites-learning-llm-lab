@@ -41,3 +41,4 @@ main > [hidden], #experiments > [hidden] { display: none !important; }
 }
 html.courseSite { scroll-behavior: auto; }
 #step[hidden], #resumePath[hidden] { display: none; }
+[data-guided-lab="attention"] #trace, [data-guided-lab="attention"] #openTrace, [data-guided-lab="attention"] #openDecoder { display: none; }

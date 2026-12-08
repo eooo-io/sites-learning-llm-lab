@@ -51,4 +51,14 @@ function attentionOutput(){
   const top=x=>head.vocab[1+x.indexOf(Math.max(...x))];
   const unknown=[...new Set([...words.slice(0,p+1),...edited.slice(0,p+1)].filter(w=>!head.vocab.includes(w)))];
   $('result').innerHTML='<p class="meta">PREDICTING AFTER POSITION '+(p+1)+'</p><p class="generated">'+esc(top(before.probs))+' <span aria-label="changes to">→</span> '+esc(top(after.probs))+'</p>'+table('Next-token probabilities',ranking.map(i=>row(esc(head.vocab[i+1]),before.probs[i],after.probs[i])))+table('Attention to each visible position',words.slice(0,p+1).map((t,i)=>row((i+1)+' · '+esc(t)+(t!==edited[i]?' → '+esc(edited[i]):''),before.weights[i],after.weights[i])))+'<p class="note">Each attention percentage controls how much of that position’s value vector enters the mixture. Swapping the word can change its value even when its percentage stays similar.</p>'+(unknown.length?'<p class="note">Outside the vocabulary: '+unknown.map(esc).join(', ')+'.</p>':'');
+  if ($('experiments').dataset.guidedLab === 'attention') {
+    const heading = $('result').querySelectorAll('h3')[1];
+    const table = heading.nextElementSibling;
+    const note = table.nextElementSibling;
+    const details = document.createElement('details');
+    details.innerHTML = '<summary>Optional · Inspect the attention weights</summary>';
+    heading.replaceWith(details);
+    details.append(table, note);
+  }
+
 }
