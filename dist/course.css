@@ -9,3 +9,35 @@
 #guidedNext { margin-block: 1rem; }
 .lessonTransition { margin-top: 1.5rem; }
 @media(max-width: 660px) { .courseLayout #lesson { grid-row: 1; } }
+
+/* The course and the free-roam bench share the live experiments. */
+main > [hidden], #experiments > [hidden] { display: none !important; }
+.pathLesson { max-width: 860px; padding-top: clamp(24px, 5vw, 56px); }
+.pathTopline { display: flex; flex-wrap: wrap; align-items: baseline; gap: .75rem 1.25rem; }
+.pathTopline .eyebrow { font-size: .9rem; }
+.pathLesson a, .pathActions a:not(.lessonStart), #resumePath a { color: var(--eooo-accent); text-underline-offset: .18em; }
+.pathLesson progress { width: min(100%, 340px); height: .6rem; accent-color: var(--eooo-accent); margin-block: .85rem .3rem; }
+.pathLesson h1 { font-size: clamp(2.5rem, 6vw, 4.65rem); line-height: 1.03; }
+.pathLesson h2 { font: normal clamp(1.55rem, 3vw, 2.2rem)/1.15 Georgia, serif; margin: 0 0 .75rem; }
+.moduleExplanation { max-width: 68ch; color: var(--eooo-secondary); font-size: 1.125rem; }
+.pathActions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; }
+.pathActions a { display: inline-flex; align-items: center; min-height: 44px; margin-block: .35rem; }
+.pathActions .lessonStart { margin-right: 0; }
+.hero .pathActions { margin-top: 1rem; }
+.hero #resumePath { margin-top: .75rem; font-size: 1rem; }
+.pathDone { font-size: .875rem; color: var(--eooo-secondary); }
+.pathReflection { background: var(--eooo-surface); border: 1px solid var(--eooo-border); padding: clamp(1rem, 3vw, 1.75rem); }
+.pathReflection textarea { display: block; }
+.pathReflection details { border: 0; padding-bottom: 0; }
+.pathReflection p { max-width: 68ch; }
+.pathSubsteps a[aria-current=step] { font-weight: 700; }
+.pathSubsteps li, .pathChecks li { margin-block: .35rem; }
+#moduleFinish { padding-top: 1.5rem; }
+#guidedTask { scroll-margin-top: 1rem; }
+@media (max-width: 420px) {
+  .edition { font-size: .75rem; gap: .4rem; }
+  .bar .brand { white-space: nowrap; gap: .35rem; font-size: 1.25rem; }
+  .bar .mark { width: 1.65rem; }
+}
+html.courseSite { scroll-behavior: auto; }
+#step[hidden], #resumePath[hidden] { display: none; }

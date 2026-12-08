@@ -1,0 +1,86 @@
+const pathStorageKey = 'llm-lab-eight-module-path-v1';
+let pathNotebook = {};
+try { pathNotebook = JSON.parse(localStorage.getItem(pathStorageKey)) || {}; } catch {}
+const pathGet = id => document.getElementById(id);
+const pathHref = (slug, lab = slug) => '#learn/' + slug + (lab === slug ? '' : '/' + lab);
+const moduleLabel = i => 'Module ' + (i + 1);
+function savePath() {
+  try { localStorage.setItem(pathStorageKey, JSON.stringify(pathNotebook)); } catch {}
+}
+function courseRoute(hash) {
+  const match = /^#learn\/([a-z-]+)(?:\/([a-z-]+))?$/.exec(hash);
+  if (!match) return null;
+  const index = coursePath.findIndex(module => module.slug === match[1]);
+  if (index === -1) return null;
+  const module = coursePath[index];
+  const task = module.tasks.find(item => item[0] === match[2]) || module.tasks[0];
+  return { index, module, task };
+}
+function renderOutline() {
+  pathGet('courseOutline').innerHTML = coursePath.map(({ slug, title, summary }) =>
+    '<li><a href="' + pathHref(slug) + '">' + title + '</a>' +
+    (pathNotebook[slug]?.done ? ' <span class="pathDone">Completed</span>' : '') + '<p>' + summary + '</p></li>'
+  ).join('');
+  const done = coursePath.filter(module => pathNotebook[module.slug]?.done).length;
+  const resume = coursePath.findIndex(module => module.slug === pathNotebook.last);
+  const el = pathGet('resumePath');
+  el.hidden = resume < 0;
+  if (resume >= 0) {
+    const next = coursePath.findIndex(module => !pathNotebook[module.slug]?.done);
+    const target = pathNotebook[coursePath[resume].slug]?.done && next >= 0 ? next : resume;
+    el.innerHTML = done === coursePath.length
+      ? '8 of 8 modules completed · <a href="capstone.html">Go to the capstone</a>'
+      : done + ' of 8 modules completed · <a href="' + pathHref(coursePath[target].slug, pathNotebook[coursePath[target].slug]?.lab) + '">Resume ' + moduleLabel(target) + '</a>';
+  }
+}
+function renderModule(route, focusTarget) {
+  const { index, module, task } = route;
+  const { slug, title, explanation, tasks, reflect, answer, bridge, checks, extraReflection } = module;
+  const sub = tasks.indexOf(task), [lab, actionTitle, action] = task;
+  const entry = pathNotebook[slug] ??= {};
+  pathNotebook.last = slug;
+  entry.lab = lab;
+  savePath();
+
+  pathGet('moduleLesson').innerHTML =
+    '<div class="pathTopline"><span class="eyebrow">' + moduleLabel(index) + ' of ' + coursePath.length + '</span><a href="./#course">Course outline</a></div>' +
+    '<progress aria-label="Position in the course" max="' + coursePath.length + '" value="' + (index + 1) + '"></progress>' +
+    '<h1 id="moduleTitle" tabindex="-1">' + title + '</h1><p class="moduleExplanation">' + explanation + '</p>' +
+    (tasks.length > 1 ? '<details class="pathSubsteps"><summary>Experiments in this module</summary><ol>' + tasks.map(([id, label]) =>
+      '<li><a href="' + pathHref(slug, id) + '"' + (lab === id ? ' aria-current="step"' : '') + '>' + label + '</a></li>').join('') + '</ol></details>' : '');
+
+  const instruction = pathGet('guidedTask');
+  instruction.hidden = false;
+  instruction.innerHTML = '<div class="eyebrow">' + (tasks.length > 1 ? 'EXPERIMENT ' + (sub + 1) + ' OF ' + tasks.length : 'TRY IT') + '</div>' +
+    '<h2>' + actionTitle + '</h2>' + (module.taskNotes?.[lab] ? '<p>' + module.taskNotes[lab] + '</p>' : '') + '<p>' + action + '</p>';
+
+  const nextSub = tasks[sub + 1], previousSub = tasks[sub - 1];
+  const previous = coursePath[index - 1], next = coursePath[index + 1];
+  const footer = pathGet('moduleFinish');
+  footer.innerHTML = '<div class="pathReflection"><h2>Check your understanding</h2><label for="moduleNote">' + reflect + '</label>' +
+    '<textarea id="moduleNote" rows="2" placeholder="Your observation, saved in this browser"></textarea>' +
+    '<details><summary>Compare your reasoning</summary><p>' + answer + '</p>' +
+    (extraReflection ? '<p><strong>' + extraReflection[0] + '</strong> ' + extraReflection[1] + '</p>' : '') + '</details></div>' +
+    (checks && !nextSub ? '<details class="pathChecks"><summary>Optional knowledge checks</summary><ul>' + checks.map(([id, label]) =>
+      '<li><a href="checks.html#' + id + '">' + label + '</a></li>').join('') + '</ul></details>' : '') +
+    '<p class="lessonTransition">' + (nextSub ? 'Try the next experiment before moving on to the capstone.' : bridge) + '</p>' +
+    '<div class="pathActions">' +
+      (nextSub ? '<a class="lessonStart" href="' + pathHref(slug, nextSub[0]) + '">Next experiment · ' + nextSub[1] + '</a>'
+        : '<a class="lessonStart" id="completeModule" href="' + (next ? pathHref(next.slug) : 'capstone.html') + '">' +
+          (next ? 'Continue to ' + moduleLabel(index + 1) + ' · ' + next.title : 'Finish Module 8 and start the capstone') + '</a>') +
+    (previousSub ? '<a href="' + pathHref(slug, previousSub[0]) + '">Previous experiment</a>'
+      : previous ? '<a href="' + pathHref(previous.slug) + '">Back to ' + moduleLabel(index - 1) + '</a>'
+      : '<a href="./#course">Back to the course outline</a>') + '</div>';
+
+  const note = pathGet('moduleNote');
+  note.value = entry.note || '';
+  note.oninput = () => { entry.note = note.value; savePath(); };
+  pathGet('completeModule')?.addEventListener('click', () => { entry.done = true; savePath(); });
+  if (focusTarget === 'task') {
+    instruction.focus({ preventScroll: true });
+    instruction.scrollIntoView({ behavior: 'instant' });
+  } else if (focusTarget === 'module') {
+    pathGet('moduleTitle').focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+}

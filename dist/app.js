@@ -18,7 +18,7 @@ const moduleOrder=[0,1,5,2,3,6,7,4];
 function hint(s){return '<p class="hint">'+s+'</p>'}
 function button(id,text,secondary=false){return '<button id="'+id+'" class="btn '+(secondary?'secondary':'')+'">'+text+'</button>'}
 function initialize(){model=makeModel(corpus);record(model);sample=[];context=0;if(!model.ids.has(prompt))prompt=model.vocab[0]||'';}
-function render(){
+function render(lab = names[stage]){
  const [name,title,intro,scope,bridge]=modules[stage];
  $('nav').innerHTML=moduleOrder.map(i=>{const [n,,,,,icon]=modules[i];return '<button aria-current="'+(i===stage)+'" data-stage="'+i+'"><svg aria-hidden="true" viewBox="0 0 24 24">'+icon+'</svg>'+n+'</button>'}).join('');
  $('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{location.hash=names[+b.dataset.stage]});
@@ -28,9 +28,9 @@ function render(){
  if(stage===7){setupCheckpoints();return}
  if(stage===6){setupDataExperiment();return}
  if(stage===5){
-   const backward=location.hash==='#decoder-step';
-   const batch=location.hash==='#mini-batch';
-   const order=location.hash==='#training-order';
+   const backward=lab === 'decoder-step';
+   const batch=lab === 'mini-batch';
+   const order=lab === 'training-order';
    if(order){
      $('title').textContent='Does training order change the prediction?';
      $('intro').textContent='Use the same two examples and starting weights. Compare one averaged update with two sequential steps, then reverse their order.';
@@ -50,7 +50,7 @@ function render(){
      $('bridge').textContent='The same chain rule scales to deeper transformers. This lab updates all learned matrices with one example and plain gradient descent. Large training runs typically aggregate gradients across batches and use an adaptive optimizer.';
      setupBackwardLab();
    }else setupTrainingStep();
-   c.insertAdjacentHTML('afterbegin','<div class="modelchoice"><a href="#training-step" aria-current="'+(!backward&&!batch&&!order)+'">Bigram scores</a><a href="#decoder-step" aria-current="'+backward+'">Tiny decoder</a><a href="#mini-batch" aria-current="'+batch+'">Mini-batch</a><a href="#training-order" aria-current="'+order+'">Training order</a></div>');
+   if (!courseRoute(location.hash)) c.insertAdjacentHTML('afterbegin','<div class="modelchoice"><a href="#training-step" aria-current="'+(!backward&&!batch&&!order)+'">Bigram scores</a><a href="#decoder-step" aria-current="'+backward+'">Tiny decoder</a><a href="#mini-batch" aria-current="'+batch+'">Mini-batch</a><a href="#training-order" aria-current="'+order+'">Training order</a></div>');
    return
  }
  if(stage===4){setupAttention();return}
@@ -64,7 +64,7 @@ function render(){
  c.innerHTML='<label for="reg">L2 regularization · <span id="strength"></span></label><input type="range" id="reg" min="0" max="0.5" step="0.05" value="'+lambda+'">'+button('one','Train 1 epoch')+button('many','Train 25 epochs')+button('reset','Reset weights',true)+hint('With the example corpus, train 25 epochs. Reset, increase L2 to 0.20, and repeat. Which run assigns more probability to unfamiliar continuations?');
  $('reg').oninput=e=>{lambda=+e.target.value;output()};$('one').onclick=()=>train(1);$('many').onclick=()=>train(25);$('reset').onclick=()=>{initialize();output()};
  }else{
- c.innerHTML='<label for="start">Starting token</label><select id="start">'+model.vocab.map(t=>'<option '+(prompt===t?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select><label for="temp">Temperature · <span id="tval"></span></label><input id="temp" type="range" min=".2" max="2" step=".1" value="'+temp+'">'+button('draw','Sample a token')+button('clear','Restart sequence',true)+hint(model.epoch === 0 ? 'At epoch zero every token is equally likely. <a href="#train">Train for one epoch</a>, then return to Generate to sample from the learned scores.' : 'Try a low temperature, then raise it and compare the forecast for the same starting token.');
+ c.innerHTML='<label for="start">Starting token</label><select id="start">'+model.vocab.map(t=>'<option '+(prompt===t?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select><label for="temp">Temperature · <span id="tval"></span></label><input id="temp" type="range" min=".2" max="2" step=".1" value="'+temp+'">'+button('draw','Sample a token')+button('clear','Restart sequence',true)+hint(model.epoch === 0 ? 'At epoch zero every token is equally likely. <a href="'+(courseRoute(location.hash) ? pathHref('train') : '#train')+'">Train for one epoch</a>, then return to Generate to sample from the learned scores.' : 'Try a low temperature, then raise it and compare the forecast for the same starting token.');
  $('start').onchange=e=>{prompt=e.target.value;sample=[];output()};$('temp').oninput=e=>{temp=+e.target.value;output()};$('clear').onclick=()=>{sample=[];output()};$('draw').onclick=()=>{if(!model.vocab.length)return;let r=Math.random();const p=forecast();let i=p.findIndex(v=>(r-=v)<=0);sample.push(model.vocab[i<0?p.length-1:i]);output()};
  }
  output();
@@ -88,7 +88,7 @@ function output(){
  out.innerHTML='<p class="generated">'+[prompt,...sample].map(esc).join(' ')+'</p><p class="meta">AFTER “'+esc(sample.at(-1)||prompt)+'” · EPOCH '+m.epoch+'</p>'+ranked.slice(0,6).map(([p,t])=>'<div class="pair"><span>'+esc(t)+'</span><span>'+(100*p).toFixed(1)+'%</span></div><div class="track"><i style="width:'+100*p+'%"></i></div>').join('')+(ranked.length>6?'<div class="meta">TOP 6 TOKENS SHOWN</div>':'');}
 }
 function drawArt(){
- const canvas=$('art'),w=canvas.clientWidth,h=canvas.clientHeight,dpr=devicePixelRatio||1;canvas.width=w*dpr;canvas.height=h*dpr;
+ const canvas=$('art'),w=canvas.clientWidth,h=canvas.clientHeight,dpr=devicePixelRatio||1;if(!w||!h)return;canvas.width=w*dpr;canvas.height=h*dpr;
  const g=canvas.getContext('2d');g.scale(dpr,dpr);const color=name=>getComputedStyle(document.documentElement).getPropertyValue(name).trim();
  // An engraved mesh narrows at the readout, with a single highlighted signal path.
  for(let k=0;k<46;k++){const angle=k/46*2*Math.PI;g.beginPath();
@@ -100,47 +100,84 @@ function drawArt(){
  g.globalAlpha=1;
 }
 window.addEventListener('themechange', drawArt);
-function route(){
-  const layers=location.hash==='#layers';
-  stage=Math.max(0,names.indexOf(layers?'attention':['#decoder-step','#mini-batch','#training-order'].includes(location.hash)?'training-step':location.hash.slice(1)));
-  render();
-  if(layers)$('openDecoder').click();
+function route(lab, guided) {
+  const layers = lab === 'layers';
+  const base = layers ? 'attention' : ['decoder-step', 'mini-batch', 'training-order'].includes(lab) ? 'training-step' : lab;
+  stage = Math.max(0, names.indexOf(base));
+  render(lab);
+  if (layers && guided) $('trace').querySelector('.fullModel').open = true;
+  else if (layers) $('openDecoder').click();
 }
-const guideLesson = Number(new URLSearchParams(location.search).get('lesson'));
+const params = new URLSearchParams(location.search);
+const guideLesson = Number(params.get('lesson'));
 const activeLesson = lessons[guideLesson - 1];
-if (activeLesson) {
-  document.querySelector('.hero').hidden = true;
-  document.querySelector('.learningRoute').hidden = true;
-  document.querySelector('.brand').href = './';
-}
-
-function showGuidedTask() {
-  route();
-  if (!activeLesson) return;
-  const slug = location.hash.slice(1) || 'tokenize';
-  const index = activeLesson.tasks.findIndex(task => task[0] === slug);
-  const current = activeLesson.tasks[index];
-  const next = activeLesson.tasks[index + 1];
-  const back = 'guide.html#' + guideLesson;
-  const panel = $('guidedTask');
-  panel.hidden = false;
-  panel.innerHTML = '<a href="' + back + '">Lesson ' + guideLesson + ' · ' + activeLesson.title + '</a>';
-  if (current) {
-    panel.innerHTML += '<h2>' + current[1] + '</h2><p>' + current[2] + '</p>';
-  }
-  const footer = $('guidedNext');
-  footer.hidden = false;
-  footer.innerHTML = current && next
-    ? '<a class="lessonStart" href="#' + next[0] + '">Next experiment · ' + next[1] + '</a>'
-    : '<a class="lessonStart" href="' + back + '">Return to the lesson reflection</a>';
-  if (slug !== 'layers') panel.focus();
+const returnCheck = Number(params.get('check'));
+if (Number.isInteger(returnCheck) && returnCheck >= 1 && returnCheck <= 3) {
+  const a = document.createElement('a');
+  a.className = 'returnLesson';
+  a.href = 'checks.html#' + returnCheck;
+  a.textContent = 'Return to your knowledge check';
+  document.querySelector('.sectionhead').before(a);
 }
 $('guidedTask').tabIndex = -1;
-window.addEventListener('hashchange', showGuidedTask);
-new ResizeObserver(drawArt).observe($('art'));
-showGuidedTask();
+let lastRoute = null;
+function showView() {
+  const hash = location.hash;
+  const guided = courseRoute(hash);
+  const slug = hash.slice(1);
+  const home = !guided && !activeLesson && (!hash || hash === '#course' || hash.startsWith('#learn/'));
+  const lab = guided?.task[0] ?? (slug === 'experiments' ? names[stage] : slug);
+  document.querySelector('.hero').hidden = !home;
+  document.querySelector('.learningRoute').hidden = !home;
+  $('experiments').hidden = home;
+  $('moduleLesson').hidden = !guided;
+  $('moduleFinish').hidden = !guided;
+  $('guidedTask').hidden = true;
+  $('guidedNext').hidden = true;
+  $('benchGloss').hidden = !!guided;
+  $('nav').hidden = !!guided;
+  document.querySelector('#experiments .sectionhead').hidden = !!guided;
+  $('step').hidden = !!guided;
+  document.title = guided ? moduleLabel(guided.index) + ' · ' + guided.module.title + ' · LLM Lab' : (home ? 'LLM Lab · Guided course' : 'Experiment bench · LLM Lab');
 
-const returnCheck=Number(new URLSearchParams(location.search).get('check'));
-if(Number.isInteger(returnCheck)&&returnCheck>=1&&returnCheck<=3){
-  const a=document.createElement('a');a.className='returnLesson';a.href='checks.html#'+returnCheck;a.textContent='Return to your knowledge check';document.querySelector('.sectionhead').before(a);
+  if (home) {
+    renderOutline();
+    if (hash === '#course') $('course').scrollIntoView({ behavior: 'instant' });
+    else if (lastRoute) window.scrollTo({ top: 0, behavior: 'instant' });
+  } else {
+    route(lab, guided);
+    if (guided) {
+      // Keep substep and cross-module links in the guided view. The bench uses
+      // the same controls with its original, independently bookmarkable URLs.
+      $('controls').querySelectorAll('a[href^="#"]').forEach(link => {
+        const id = link.getAttribute('href').slice(1);
+        const owner = guided.module.tasks.some(task => task[0] === id)
+          ? guided.module : coursePath.find(module => module.slug === id);
+        if (owner) link.href = pathHref(owner.slug, id);
+      });
+      const focus = lastRoute === guided.module.slug ? 'task' : 'module';
+      renderModule(guided, focus);
+    } else if (activeLesson) {
+      const index = activeLesson.tasks.findIndex(task => task[0] === lab);
+      const current = activeLesson.tasks[index];
+      const next = activeLesson.tasks[index + 1];
+      const back = 'guide.html#' + guideLesson;
+      const panel = $('guidedTask');
+      panel.hidden = false;
+      panel.innerHTML = '<a href="' + back + '">Lesson ' + guideLesson + ' · ' + activeLesson.title + '</a>';
+      if (current) panel.innerHTML += '<h2>' + current[1] + '</h2><p>' + current[2] + '</p>';
+      const footer = $('guidedNext');
+      footer.hidden = false;
+      footer.innerHTML = next && current
+        ? '<a class="lessonStart" href="#' + next[0] + '">Next experiment · ' + next[1] + '</a>'
+        : '<a class="lessonStart" href="' + back + '">Return to the lesson reflection</a>';
+      if (lab !== 'layers') panel.focus();
+    } else if (lastRoute === null || lastRoute !== 'bench' || slug === 'experiments') {
+      $('experiments').scrollIntoView({ behavior: 'instant' });
+    }
+  }
+  lastRoute = guided?.module.slug ?? (home ? 'home' : 'bench');
 }
+window.addEventListener('hashchange', showView);
+new ResizeObserver(drawArt).observe($('art'));
+showView();
