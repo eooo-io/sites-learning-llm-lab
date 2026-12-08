@@ -6,6 +6,8 @@
 
 Start with three words, *the moon rises*. By the final exam, you’ll train two tiny transformers, choose which checkpoint to keep, and defend that choice using evidence from your own run. The lab is public and runs in your browser. You can start anywhere, and your reflections, completed lessons, and assessment results stay in the browser you use.
 
+Teaching a group? The [four-class teaching syllabus](docs/teaching-syllabus.md) pairs all eight hosted Lab modules with the Transformer Observatory and includes activities, exit questions, and a capstone assessment.
+
 ## The learning journey
 
 ### 1. Turn text into a task
