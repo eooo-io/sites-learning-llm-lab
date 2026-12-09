@@ -1,8 +1,9 @@
+const checkAfter = [5, 8, 8], checkContinue = ['./#learn/training-data', 'capstone.html', 'capstone.html'];
 const get=id=>document.getElementById(id),key='llm-lab-checks-v1';
 let records={};try{records=JSON.parse(localStorage.getItem(key))||{}}catch{}
 function persist(){try{localStorage.setItem(key,JSON.stringify(records))}catch{}}
 function menu(){
-  get('checkMenu').innerHTML=checks.map((c,i)=>'<a class="checkTile" href="#'+(i+1)+'"><small>After lesson '+c.lesson+'</small><strong>'+c.title+'</strong><span>'+c.cases.length+' scenarios</span></a>').join('')+'<a class="checkTile" href="capstone.html?final=1"><small>After lesson 6</small><strong>Final challenge</strong><span>Train and defend a checkpoint</span></a>';
+  get('checkMenu').innerHTML=checks.map((c,i)=>'<a class="checkTile" href="#'+(i+1)+'"><small>After Module '+checkAfter[i]+'</small><strong>'+c.title+'</strong><span>'+c.cases.length+' scenarios</span></a>').join('')+'<a class="checkTile" href="capstone.html?final=1"><small>After the capstone</small><strong>Final challenge</strong><span>Train and defend a checkpoint</span></a>';
 }
 function renderCheck(){
   menu();
@@ -17,7 +18,7 @@ function renderCheck(){
       const msg=pair.some(a=>a.pick!==0&&a.conf==='sure')?'Revisit a confident miss':pair.some(a=>a.pick!==0)?'Practice again':pair.some(a=>a.conf==='guess')?'Verify a correct guess':'Both predictions correct';
       return '<li>'+msg+' · <a href="./#'+lab+'">'+name+'</a></li>';
     }).join('');
-    panel.innerHTML='<div class="eyebrow">CHECK COMPLETE</div><h2>'+correct+' of '+total+' predictions correct</h2><p>Confidence is recorded separately from correctness.</p><ul>'+review+'</ul><p>Previous completed scores: '+(rec.history.length?rec.history.map(x=>x+'/'+total).join(', '):'none yet')+'.</p><button class="btn" id="retry">Retry this check</button> <a href="guide.html#'+Math.min(6,check.lesson+1)+'">Continue the learning path</a>';
+    panel.innerHTML='<div class="eyebrow">CHECK COMPLETE</div><h2>'+correct+' of '+total+' predictions correct</h2><p>Confidence is recorded separately from correctness.</p><ul>'+review+'</ul><p>Previous completed scores: '+(rec.history.length?rec.history.map(x=>x+'/'+total).join(', '):'none yet')+'.</p><button class="btn" id="retry">Retry this check</button> <a href="'+checkContinue[id-1]+'">Continue the learning path</a>';
     get('retry').onclick=()=>{rec.history.push(correct);rec.answers=[];rec.cursor=0;persist();renderCheck()};return;
   }
   const pos=rec.cursor,idx=Math.floor(pos/2),phase=pos%2,item=check.cases[idx],q=item[2+phase],saved=rec.answers[pos];

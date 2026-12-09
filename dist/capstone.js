@@ -18,7 +18,7 @@ function clearRun(){
   if(worker)worker.terminate();worker=null;frames=[];report=null;locked=false;finished=false;
   for(const id of ['history','choice','generation','reset'])el(id).hidden=true;
   for(const id of ['corpus','epochs','rateA','rateB','start','reason','arm','scrub','hypothesis'])el(id).disabled=false;
-  el('reason').value='';el('decision').textContent='';el('sampleText').textContent='';
+  el('reason').value='';el('decision').textContent='';el('nextChallenge').hidden=true;el('sampleText').textContent='';
   el('scrub').value=0;el('arm').value='0';el('progress').textContent='Ready to initialize random weights.';
 }
 el('reset').onclick=clearRun;
@@ -44,6 +44,7 @@ el('settings').onsubmit=e=>{
       const d=data.decision;report={...data.report,history:frames};
       el('decision').textContent='Reserved test loss: '+fmt(d.testLoss)+' nats on '+d.testTokens+' next-token targets from four unseen sentences. Your recorded decision: '+d.reason;
       if(finalMode)gradeFinal(d);
+      else el('nextChallenge').hidden=false;
       el('generation').hidden=false;
     }else if(data.type==='sample')el('sampleText').textContent=data.text;
     else if(data.type==='error')failed(data.message);

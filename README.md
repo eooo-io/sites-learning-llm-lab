@@ -2,13 +2,15 @@
 
 [![LLM Lab — Inside the language model](docs/assets/llm-lab-banner.svg)](https://llm.eoooio.chatgpt.site)
 
-**[Start with lesson 1](https://llm.eoooio.chatgpt.site/guide.html#1)** · [Open the experiment bench](https://llm.eoooio.chatgpt.site/) · [Search the 82-term glossary](https://llm.eoooio.chatgpt.site/glossary.html)
+**[Start Module 1](https://llm.eoooio.chatgpt.site/#learn/tokenize)** · [Open the experiment bench](https://llm.eoooio.chatgpt.site/#experiments) · [Search the 82-term glossary](https://llm.eoooio.chatgpt.site/glossary.html)
 
 Start with three words, *the moon rises*. By the final exam, you’ll train two tiny transformers, choose which checkpoint to keep, and defend that choice using evidence from your own run. The lab is public and runs in your browser. You can start anywhere, and your reflections, completed lessons, and assessment results stay in the browser you use.
 
 Teaching a group? The [four-class teaching syllabus](docs/teaching-syllabus.md) pairs all eight hosted Lab modules with the Transformer Observatory and includes activities, exit questions, and a capstone assessment.
 
 ## The learning journey
+
+The homepage has an eight-module course with the experiments embedded. The six [companion lessons](https://llm.eoooio.chatgpt.site/guide.html#1) below group related experiments and point to the same assessments.
 
 ### 1. Turn text into a task
 
@@ -52,7 +54,7 @@ Your result includes feedback on each decision. You can return to any lesson or 
 
 ## Run it locally
 
-From the repository root, serve the static site with Python 3, then open [the local learning path](http://localhost:8000/guide.html). The experiments use vanilla JavaScript and bundled weights and require no build step or API key.
+From the repository root, serve the static site with Python 3, then open [the local learning path](http://localhost:8000/). The experiments use vanilla JavaScript and bundled weights and require no build step or API key.
 
 ```sh
 python3 -m http.server 8000 --directory dist

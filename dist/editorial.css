@@ -1,9 +1,10 @@
 /* Editorial Paper & Ink — approved eooo.io palette, 2026-09-11.
  * Framework-neutral, opt-in CSS custom properties. No global styling or fonts.
- * Default light; html.dark and html[data-theme="dark"] are supported.
+ * The site starts with html.dark; removing it selects the light palette.
  * Prefix keeps the existing Petrol & Signal export compatible.
  */
 :root {
+  color-scheme: light;
   --eooo-paper: #f7f6fb;
   --eooo-ink: #1a1522;
   --eooo-graphite: #504a59;
@@ -45,6 +46,7 @@
   --eooo-min-target: 44px;
 }
 :root.dark, :root[data-theme="dark"] {
+  color-scheme: dark;
   --eooo-background: var(--eooo-dark-background);
   --eooo-surface: var(--eooo-dark-surface);
   --eooo-elevated: var(--eooo-dark-elevated);

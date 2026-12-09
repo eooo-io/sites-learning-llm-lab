@@ -16,14 +16,23 @@ function setupBackwardLab(){
     '<label for="bpRate">Learning rate · <output id="bpRateVal">0.010</output></label><input id="bpRate" type="range" min="0" max=".05" step=".001" value=".01">'+
     '<label for="bpStage">Follow the loss backward</label><select id="bpStage">'+backwardStages.map(([name],i)=>'<option value="'+i+'">'+(i+1)+'. '+name+'</option>').join('')+'</select>'+
     button('bpPrev','Previous stage',true)+button('bpNext','Next stage',true)+'<p class="hint" id="bpExplain"></p>'+
-    button('bpApply','Apply one update')+'<p class="hint">Each update starts from the same pretrained weights. Try a surprising target such as “purrs” after the dog prefix. Change the rate and replay.</p>';
+    button('bpCalculate','Calculate gradients')+button('bpApply','Apply one update')+'<p class="hint">The optimizer uses the gradients to choose the update. Here it subtracts learning rate × gradient from each weight. Each update starts from the same pretrained weights. Try a surprising target such as “purrs” after the dog prefix. Change the rate and replay.</p>';
   $('bpTarget').value='purrs';
   let trace,tokens,target;
   function compute(){
     tokens=tokenize($('bpPrompt').value);target=vocab.indexOf($('bpTarget').value);
-    trace=decoderGradient(tokens,target);
-    applied=null;step=0;render();
+    trace=null;applied=null;step=0;
+    const probabilities=distribution(runDecoder(tokens,decoderWeights).at(-1).logits);
+    $('result').innerHTML='<h3>Forward pass</h3><p>Chance of “'+esc(vocab[target])+'”: '+(100*probabilities[target]).toFixed(3)+'%. Cross-entropy loss: '+(-Math.log(probabilities[target])).toFixed(4)+' nats.</p><p>Cross-entropy for this single target is the negative natural logarithm of its probability. Calculate gradients to trace this loss backward.</p>';
+    $('bpExplain').textContent='';
+    for(const id of ['bpStage','bpPrev','bpNext','bpApply']) $(id).disabled=true;
   }
+  $('bpCalculate').onclick=()=>{
+    trace=decoderGradient(tokens,target);
+    applied=null;step=0;
+    $('bpStage').disabled=$('bpApply').disabled=false;
+    render();
+  };
   function render(){
     const [name,keys,explain]=backwardStages[step];
     $('bpStage').value=String(step);$('bpExplain').textContent=explain;
