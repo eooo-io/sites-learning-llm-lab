@@ -4,7 +4,7 @@ const coursePath = [
   {
     slug: 'tokenize', title: 'Turn text into tokens',
     summary: 'Give each distinct piece of text a reusable ID.',
-    explanation: "Two lines begin with \u201cthe\u201d. Predict whether both copies will get the same number.",
+    explanation: 'Find “the moon rises” in the example text. Each word has a number underneath it. When “the” appears again, which number do you expect? If you edited the example, compare a repeated word in your own text.',
     tasks: [["tokenize", "Find a repeated word", "Compare the IDs under the first two copies of \u201cthe\u201d. Then change the last \u201csun\u201d to \u201cmoon\u201d. Which existing ID does the edited word get?"]],
     concept: "Each piece the lab splits out is a <strong>token</strong>. The distinct pieces form its <strong>vocabulary</strong>. A <strong>token ID</strong> identifies one entry, so repeated occurrences of “the” share an ID.",
     reflect: 'If “the” appears three times, how many different IDs does it get?',
@@ -43,9 +43,9 @@ const coursePath = [
   {
     slug: 'generate', title: 'Generate one token at a time',
     summary: 'Sample from learned probabilities without updating weights.',
-    explanation: "Look at the possible next words. Predict which one you might draw and which word the model will use as its starting point immediately afterward.",
-    tasks: [["generate", "Draw two words in a row", "Press Sample a token. Read the word after \u201cAFTER\u201d and compare it with the word just drawn. Press Sample a token again without restarting. Which word supplied the clue for this second draw?"]],
-    concept: "Computing a forecast from the current input and weights is a <strong>forward pass</strong>. Using a trained model to make predictions is <strong>inference</strong>. <strong>Sampling</strong> draws a token from the forecast, and that token becomes the next input. Open the optional controls to try <strong>temperature</strong>: a lower value concentrates chances on high-scoring tokens. The weights stay fixed across draws.",
+    explanation: "If the model draws a word, will drawing it once make that word more likely the next time it sees the same input?",
+    tasks: [['generate', 'Compare sampling with learning', 'Commit your prediction, draw a token, then restore the same input and temperature. Compare its chance before and after the draw. Train on that pair once and check again.']],
+    concept: "Computing a forecast from the current input and weights is a <strong>forward pass</strong>. Using a trained model to make predictions is <strong>inference</strong>. <strong>Sampling</strong> draws a token from the forecast, and that token becomes the next input. Lowering the <strong>temperature</strong> concentrates chances on high-scoring tokens. The weights stay fixed across draws.",
     reflect: lessons[1].reflect, answer: lessons[1].answer,
     bridge: 'What gets sampled depends on what the model practiced. Next, change that practice data.',
     checks: [[1, 'Tokens, targets, and loss']]

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" class="dark"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#1a1522">
+<script src="theme.js"></script><title>Adapt your decoder · LLM Lab</title>
+<link rel="stylesheet" href="editorial.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="course.css"><link rel="stylesheet" href="workbench.css"><script defer src="classroom.js"></script>
+<script defer src="model.js"></script><script defer src="attention.js"></script><script defer src="decoder.js"></script><script defer src="decoder-backward.js"></script><script defer src="course-model.js"></script><script defer src="kept-checkpoint.js"></script><script defer src="post-training.js"></script>
+</head><body data-classroom-page="post-training"><header><div class="wrap bar"><a class="brand" href="./"><span class="mark" aria-hidden="true">∿</span> LLM Lab</a><span class="edition"><a href="capstone.html">Capstone</a><button type="button" id="mode" class="mode" aria-label="Dark mode" aria-pressed="true">◐</button></span></div></header>
+<main class="wrap course"><p class="eyebrow">POST-TRAINING AND INFERENCE</p><h1>Adapt your decoder<span>.</span></h1>
+<p class="lead">Can you teach your dog to sing? Give the decoder two examples, then try a sentence it didn’t see during the update.</p>
+<div id="classTools"><button type="button" class="classSwitch" id="classMode" aria-pressed="false">Presentation view</button><button type="button" class="classSwitch" id="classReveal" hidden>Reveal result</button></div><section class="lessonCard"><h2>Your kept checkpoint</h2><p id="origin" role="status"></p>
+<p id="trainLink"><a class="lessonStart" href="capstone.html">Train and keep a checkpoint →</a></p>
+<details><summary>Open a downloaded capstone run</summary><label>Choose your run JSON <input type="file" id="importRun" accept=".json,application/json"></label><p id="importStatus" role="status"></p></details></section>
+<div id="workbench" hidden>
+<section class="lessonCard"><h2>Read your baseline</h2><p>How likely is the next word before you teach the model? Compare the two practice prompts with one held-out prompt.</p>
+<div class="courseFields"><label>Word to track <select id="track"></select></label><label>Fresh prompt <select id="fresh"></select></label></div>
+<div class="scroll"><table><thead><tr><th>Prompt</th><th>Original chance</th></tr></thead><tbody id="baselineRows"></tbody></table></div></section>
+<section class="lessonCard"><h2>Teach two endings</h2><p>Each row pairs a prompt with the next word you want. Pick the responses, predict how the fresh prompt will change, then train a copy of your kept model.</p>
+<form id="adaptForm"><div class="courseFields"><label>“the dog near the gate” should end with <select id="target0"></select></label><label>“the dog near the barn” should end with <select id="target1"></select></label></div>
+<label for="prediction" id="predictionQuestion"></label><select required id="prediction"><option value="">Choose your prediction</option><option value="up">Rise by at least 1 percentage point</option><option value="down">Fall by at least 1 percentage point</option><option value="steady">Change by less than 1 percentage point</option></select>
+<button class="btn" type="submit" id="adapt">Train adapted copy</button></form>
+<p>Each run starts from your original weights. It takes 16 gradient steps, averaging the two desired next-word examples at each step.</p><p id="adaptStatus" role="status"></p></section>
+<section class="lessonCard" id="comparisonLab" hidden><h2>Does the lesson transfer?</h2>
+<p>Compare the probability of one word after the same prompt in each model. The fresh prompt uses a location and wording combination held out of the capstone’s training sentences.</p>
+
+<div class="scroll"><table><thead><tr><th>Prompt</th><th>Original</th><th>Adapted</th></tr></thead><tbody data-presentation-result id="comparisonRows"></tbody></table></div><p data-presentation-result id="transfer"></p><p data-presentation-result id="predictionFeedback" role="status"></p></section>
+<section class="lessonCard" id="inferenceLab" hidden><h2>Sample with frozen weights</h2>
+<p>Inference reads the weights to predict one token at a time. The sampled token joins the prompt for the next prediction. Run it twice and see what changes.</p>
+<div class="courseFields"><label>Use weights from <select id="source"><option value="adapted">Adapted copy</option><option value="base">Original checkpoint</option></select></label>
+<label>Starting prompt <select id="prompt"></select></label></div>
+<button type="button" class="btn" id="generate">Sample a continuation</button>
+<p data-presentation-result id="sampleResult" aria-live="polite"></p><p data-presentation-result id="weightResult"></p><div data-presentation-result id="tracePanel" hidden><h3>Sampled steps</h3><div class="scroll"><table><thead><tr><th>Step</th><th>Drawn token</th><th>Probability</th></tr></thead><tbody id="steps"></tbody></table></div></div></section></div>
+<footer><a href="epilogue.html">How a predictor becomes an assistant →</a><a href="./#course">Course map</a></footer>
+</main></body></html>

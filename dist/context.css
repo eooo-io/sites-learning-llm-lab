@@ -1,0 +1,75 @@
+.ctxExperiment{color:var(--eooo-foreground)}
+.ctxExperiment h3{line-height:1.2;font-family:Georgia,serif;font-weight:500;font-size:clamp(22px,3vw,34px);margin:14px 0}
+.ctxExperiment p{max-width:74ch}
+.ctxExperiment button{box-sizing:border-box;cursor:pointer;background:var(--eooo-surface);border:1px solid var(--eooo-border-strong);color:var(--eooo-foreground);font:inherit;padding:.45em .75em;min-height:44px}
+.ctxExperiment button:disabled{opacity:.5;cursor:default}
+.ctxExperiment .btn,.ctxViewNav [aria-pressed=true]{background:var(--eooo-foreground);color:var(--eooo-background)}
+.ctxExperiment .ctxPins{background:var(--eooo-surface);padding:12px clamp(8px,2vw,24px);margin:22px 0;border-block:1px solid var(--eooo-border)}
+.ctxSentence{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:7px 0}
+.ctxSentence strong,.ctxExperiment small,.ctxCaption{color:var(--eooo-secondary)}
+.ctxSentence>div,.ctxPager,.ctxViewNav{display:flex;flex-wrap:wrap;gap:5px}
+.ctxSentence button{font:600 clamp(.85rem,2vw,1.05rem) ui-monospace,monospace;padding:.4em .65em;min-width:3em;border:1px solid transparent}
+.ctxSentence .swap{text-decoration:underline;text-decoration-color:var(--eooo-accent);text-underline-offset:.25em}
+.ctxSentence .future{color:var(--eooo-muted);border-style:dashed}
+.ctxSentence [aria-pressed=true],.ctxStages [aria-current=step],.ctxStack [aria-current=step],.ctxBoard [aria-pressed=true]{border:2px solid var(--eooo-accent);background:var(--eooo-elevated);font-weight:bold}
+.ctxLabGrid{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.4fr);gap:clamp(18px,3vw,44px);margin:24px 0}
+.ctxStages{display:grid;gap:4px}
+.ctxStages button{text-align:left}
+.ctxRead{min-width:0}
+.ctxRead h3{margin-top:5px}
+.ctxVectors{display:grid;gap:8px;margin:18px 0 6px}
+.ctxVectors>div{display:grid;grid-template-columns:3em repeat(8,minmax(0,1fr));gap:3px;align-items:center}
+.ctxVectors b{font-size:.8rem}
+.ctxVectors i{height:30px;background:linear-gradient(to right,transparent 49%,var(--eooo-muted) 50%,transparent 51%),var(--eooo-surface);position:relative}
+.ctxVectors i:after{content:'';position:absolute;top:5px;bottom:5px;left:var(--start);width:var(--pct);background:var(--eooo-accent)}
+.ctxVectors>div+div i:after{background:var(--eooo-secondary)}
+.ctxFeedback{border-inline-start:3px solid var(--eooo-accent);padding:.5em 1em;color:var(--eooo-foreground)}
+.ctxValues{margin:12px 0}
+.ctxForecast{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ctxForecast meter{width:100%;display:block}
+.ctxLink{display:inline-block;margin:8px 0;color:var(--eooo-foreground);text-underline-offset:.25em}
+.ctxCaption{font-size:.85em}
+#ctxPredict{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#ctxPredict select{width:auto;max-width:100%;min-height:44px}
+#ctxRetry{font-size:.85em}
+@media(max-width:720px){.ctxLabGrid{grid-template-columns:1fr}.ctxStages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:460px){.ctxSentence{gap:4px}.ctxSentence>div{gap:1px}.ctxSentence button{min-width:0;padding:.3em .44em}}
+
+/* The board, stacked memory and processor live in the same 3D coordinate system. */
+.ctxOrbit{width:100%;height:295px;position:relative;perspective:700px;overflow:hidden;touch-action:none;user-select:none;cursor:grab;background:radial-gradient(var(--eooo-border) 1px,transparent 1px) 0 0/14px 14px,var(--eooo-surface);border:1px solid var(--eooo-border)}
+.ctxOrbit:active{cursor:grabbing}
+.ctxOrbit:focus-visible{outline:2px solid var(--eooo-accent);outline-offset:2px}
+.ctxWorld{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(var(--pitch)) rotateY(var(--yaw))}
+.ctxWorld>div{position:absolute;inset:0;transform-style:preserve-3d}
+.ctxSolid,.ctxExperiment button.ctxSolid{position:absolute;box-sizing:border-box;left:50%;top:50%;width:var(--w);height:var(--h);min-height:0;margin:0;padding:0;border:0;background:transparent;color:var(--eooo-foreground);transform-style:preserve-3d;transform:translate(-50%,-50%) translate3d(var(--x,0px),var(--y,0px),var(--z,0px)) rotateX(var(--angle,0deg));font:600 11px/1.12 ui-monospace,monospace}
+.ctxFront,.ctxFace{position:absolute;display:flex;align-items:center;justify-content:center;box-sizing:border-box;border:1px solid var(--eooo-border-strong);backface-visibility:hidden}
+.ctxFront{inset:0;transform:translateZ(var(--d));background:var(--top,var(--eooo-elevated));padding:2px}
+.ctxFace{background:var(--eooo-border);pointer-events:none}
+.ctxFace.back{inset:0;transform:rotateY(180deg);background:var(--eooo-surface)}
+.ctxFace.north,.ctxFace.south{width:100%;height:var(--d);left:0;transform-origin:top}
+.ctxFace.north{top:0;transform:rotateX(90deg)}
+.ctxFace.south{top:100%;transform:rotateX(90deg) rotateY(180deg)}
+.ctxFace.east,.ctxFace.west{height:100%;width:var(--d);top:0;transform-origin:left}
+.ctxFace.east{left:100%;transform:rotateY(-90deg) rotateX(180deg)}
+.ctxFace.west{left:0;transform:rotateY(-90deg)}
+.ctxSolid[aria-current=step] .ctxFront,.ctxSolid[aria-pressed=true] .ctxFront,.ctxSolid:focus-visible .ctxFront{border:3px solid var(--eooo-accent);background:var(--eooo-background)}
+.ctxExperiment .ctxLayer{--w:150px;--h:39px;--d:7px;--y:calc(98px - var(--row)*39px);--angle:28deg}
+.ctxLayer:nth-child(even){--top:var(--eooo-surface)}
+.ctxSubstrate{--w:195px;--h:148px;--d:8px;--z:-24px}
+.ctxSubstrate .ctxFront{align-items:flex-end;justify-content:flex-start;padding:6px;background:repeating-linear-gradient(45deg,transparent 0 13px,var(--eooo-border) 13px 15px),var(--eooo-elevated)}
+.ctxProcessor{--w:113px;--h:117px;--d:12px;--x:31px;--z:4px}
+.ctxProcessor .ctxFront{align-items:flex-start;padding-block:5px}
+.ctxProcessor b,.ctxSubstrate b{font-size:9px}
+.ctxHBMSlice,.ctxExperiment .chip0{--w:51px;--h:65px;--d:6px;--x:-66px;--top:var(--eooo-surface)}
+.ctxHBMSlice{--z:calc(2px + var(--slice)*10px)}
+.ctxExperiment .chip0{--z:32px}
+.ctxExperiment .ctxChip:not(.chip0){--w:91px;--h:26px;--d:5px;--x:31px;--z:26px;--top:var(--eooo-surface)}
+.ctxExperiment .chip1{--y:-27px}
+.ctxExperiment .chip2{--y:5px}
+.ctxExperiment .chip3{--y:37px}
+.ctxOrbitTools,.ctxChipKey{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.ctxOrbitTools button{min-width:40px;padding:.25em .55em}
+.ctxChipKey button{font-size:.875em}
+.ctxChipKey [aria-pressed=true]{border:2px solid var(--eooo-accent);font-weight:bold}
+.ctxOrbit.assembly{height:300px}
+@media(max-width:370px){.ctxWorld>div{transform:scale3d(.84,.84,.84)}}

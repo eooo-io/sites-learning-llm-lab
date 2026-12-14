@@ -1,0 +1,40 @@
+.homeExperiment {
+  min-width: 0;
+  padding: clamp(18px, 3vw, 32px);
+  border: 1px solid var(--eooo-border-strong);
+  background: var(--eooo-surface);
+}
+.homeExperiment [hidden] { display: none !important; }
+.homeExperiment h2 { margin: 0; font: normal 1.65rem/1.2 Georgia, serif; }
+.homeExperiment .homeSentence {
+  margin: .55rem 0 1rem;
+  font: normal clamp(2.15rem,4vw,3.8rem)/1.1 Georgia, serif;
+  letter-spacing: -.05em;
+  color: var(--eooo-foreground);
+}
+#homeWord { color: var(--eooo-accent); }
+#homeChoices { border: 0; padding: 0; margin: 0; }
+#homeChoices legend { margin-bottom: .45rem; }
+#homeChoices button, #homeReplay {
+  min-height: 44px;
+  padding: .45rem .9rem;
+  border: 1px solid var(--eooo-border-strong);
+  color: var(--eooo-foreground);
+  background: var(--eooo-background);
+  font: inherit;
+  cursor: pointer;
+}
+#homeChoices button:enabled:hover, #homeReplay:hover { border-color: var(--eooo-accent); }
+#homeChoices:disabled button { cursor: default; }
+#homeChoices button[aria-pressed="true"] { border-color: var(--eooo-accent); box-shadow: inset 0 -3px var(--eooo-accent); }
+.homeExperiment h3 { margin: 1.2rem 0 .45rem; font-size: 1rem; }
+.homeChance { display: grid; align-items: center; grid-template-columns: 3.1rem minmax(0,1fr) 4rem; gap: .55rem; font-variant-numeric: tabular-nums; }
+.homeChance > span:last-child { text-align: right; }
+.homeTrack { height: .48rem; background: var(--eooo-elevated); }
+.homeTrack i { display: block; height: 100%; background: var(--eooo-secondary); }
+.homeChance[data-observed] .homeTrack i { background: var(--eooo-accent); }
+.homeExperiment .homeFeedback { margin: .9rem 0 0; font-size: 1rem; }
+#homeContinue, #homeUpdate { margin-top: .75rem; }
+#homeContinue { display: flex; flex-wrap: wrap; gap: .35rem .8rem; align-items: center; }
+#homeContinue a { margin: 0; }
+#homeReplay { background: transparent; padding-inline: .5rem; border: 0; text-decoration: underline; }

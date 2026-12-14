@@ -51,8 +51,8 @@ function renderModule(route, focusTarget) {
 
   const instruction = pathGet('guidedTask');
   instruction.hidden = false;
-  instruction.innerHTML = '<div class="eyebrow">' + (sub >= coreTasks ? 'OPTIONAL DEEP DIVE' : coreTasks > 1 ? 'EXPERIMENT ' + (sub + 1) + ' OF ' + coreTasks : 'TRY IT') + '</div>' +
-    '<h2>' + actionTitle + '</h2>' + (module.taskNotes?.[lab] ? '<p>' + module.taskNotes[lab] + '</p>' : '') + '<p>' + action + '</p>';
+  instruction.innerHTML = '<p>' + action + '</p>' +
+    (module.taskNotes?.[lab] ? '<details><summary>Experiment notes</summary><p>' + module.taskNotes[lab] + '</p></details>' : '');
 
   const nextSub = sub + 1 === coreTasks ? null : tasks[sub + 1], previousSub = tasks[sub - 1];
   const previous = coursePath[index - 1], next = coursePath[index + 1];

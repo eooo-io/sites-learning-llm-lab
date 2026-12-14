@@ -1,0 +1,51 @@
+:root {
+  --lab-input: #13687b;
+  --lab-target: #8e530e;
+  --lab-prediction: #7450a5;
+}
+:root.dark, .bench aside {
+  --lab-input: #81d8e6;
+  --lab-target: #f2bf75;
+  --lab-prediction: #c9adf8;
+}
+#experiments[data-guided-lab]:not([data-guided-lab=""]) :is(#title,#step,#intro:empty,.live){display:none}
+#experiments[data-guided-lab="layers"] .bench{display:none}
+#guidedTask{margin-block:1.1rem .7rem;border-color:var(--lab-input)}
+#guidedTask>p{font-size:1.02rem;color:var(--eooo-foreground)}
+#classTools{display:flex;justify-content:flex-end;align-items:center;gap:.45rem;margin:.5rem 0}
+#classTools[hidden],#classTools [hidden]{display:none}
+.classSwitch{font:600 .85rem/1.2 system-ui;color:var(--eooo-secondary);background:var(--eooo-background);border:1px solid var(--eooo-border-strong);border-radius:var(--eooo-radius);min-height:44px;padding:.5rem .85rem}
+.classSwitch[aria-pressed=true],#classReveal{background:var(--eooo-foreground);color:var(--eooo-background)}
+.wordRoles span:first-child,.bench #result .tokens .chip{color:var(--lab-input)}
+.wordRoles span:last-child{color:var(--lab-target)}
+[data-guided-lab=pairs] #result>.chip:nth-of-type(1){border-color:var(--lab-input)}
+[data-guided-lab=pairs] #result>.chip:nth-of-type(2){border-color:var(--lab-target)}
+[data-guided-lab=training-step] #result .generated,[data-guided-lab=pairs] #result .meta:nth-of-type(2){color:var(--lab-target)}
+[data-guided-lab=generate] .track i{background:var(--lab-prediction)}
+[data-guided-lab=attention] #result .generated{color:var(--lab-prediction)}
+.coverResults :is(#result,[data-presentation-result],#predictionReadout,#ckStatus,#trace .traceBody){visibility:hidden}
+.coverResults .bench aside{position:relative}
+.coverResults .bench aside::after{content:"Make your prediction";position:absolute;inset:50% .5rem auto;text-align:center;color:var(--eooo-dark-foreground);font:1.4rem Georgia,serif}
+.presenting #moduleLesson h1{font-size:clamp(2.6rem,6vw,5.6rem)}
+.presenting :is(.moduleExplanation,#guidedTask>p,#controls label,#result .note,#result .meta,#result .pair,#result td,#result th){font-size:clamp(1.05rem,2vw,1.55rem)}
+.presenting #classTools{position:sticky;top:.3rem;z-index:5}
+.presenting .bench button{font-size:1.08rem;min-height:48px}
+@media(max-width:680px){
+  #experiments[data-guided-lab]:not([data-guided-lab=""]) .bench{padding:.75rem;gap:.65rem;grid-template-columns:minmax(0,1fr)}
+  #guidedTask{padding-left:.65rem}
+  #classTools{justify-content:flex-start}
+  #moduleLesson{padding-top:1.15rem}
+  #experiments .bench article{min-width:0}
+}
+.phoneReading{display:none}
+@media(max-width:680px){
+  .phoneReading:not([hidden]){display:block;color:var(--eooo-foreground);background:var(--eooo-surface);border-inline-start:3px solid var(--lab-prediction);margin:.65rem 0 0;padding:.6rem .8rem;font-variant-numeric:tabular-nums}
+}
+.presenting .course :is(label,th,td,#progress,#transfer,#weightResult){font-size:clamp(1.05rem,2vw,1.45rem)}
+#comparisonRows td{font-variant-numeric:tabular-nums;min-width:5.25rem}
+#comparisonRows .chanceBar{height:5px;margin-top:3px;background:var(--eooo-elevated)}
+.chanceBar i{display:block;height:100%;background:var(--lab-input)}
+#comparisonRows td:last-child .chanceBar i{background:var(--lab-prediction)}
+.coverResults :is(.pathConcept,.pathReflection details[open] p,#finalGrade){visibility:hidden}
+[data-guided-lab=generate] .sgdScroll{max-height:22rem;overflow:auto}
+.presenting #classTools{background:var(--eooo-background)}

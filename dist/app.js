@@ -73,9 +73,8 @@ function render(lab = names[stage]){
  c.innerHTML=(guidedTrain ? button('one','Train 1 epoch')+'<details><summary>Optional · Try L2 regularization</summary><p>This form of regularization adds a penalty for large scores. Try 25 epochs with L2 off, reset, then compare with L2 at 0.20.</p>' : '')+'<label for="reg">L2 regularization · <span id="strength"></span></label><input type="range" id="reg" min="0" max="0.5" step="0.05" value="'+lambda+'">'+(guidedTrain?'':button('one','Train 1 epoch'))+button('many','Train 25 epochs')+button('reset','Reset weights',true)+(guidedTrain?'</details>':hint('With the example corpus, train 25 epochs. Reset, increase L2 to 0.20, and repeat. Which run assigns more probability to unfamiliar continuations?'));
  $('reg').oninput=e=>{lambda=+e.target.value;output()};$('one').onclick=()=>train(1);$('many').onclick=()=>train(25);$('reset').onclick=()=>{initialize();output()};
  }else{
- const guidedDraw = !!courseRoute(location.hash);
- c.innerHTML='<label for="start">Starting token</label><select id="start">'+model.vocab.map(t=>'<option '+(prompt===t?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select>'+ (guidedDraw ? button('draw','Sample a token')+'<details><summary>Optional · Try a different temperature or restart</summary><p>Lower temperature favors higher-scoring words more strongly.</p>' : '') +'<label for="temp">Temperature · <span id="tval"></span></label><input id="temp" type="range" min=".2" max="2" step=".1" value="'+temp+'">'+(guidedDraw?'':button('draw','Sample a token'))+button('clear','Restart sequence',true)+hint(model.epoch === 0 ? 'At epoch zero every token is equally likely. <a href="'+(courseRoute(location.hash) ? pathHref('train') : '#train')+'">Train for one epoch</a>, then return to Generate to sample from the learned scores.' : 'Try a low temperature, then raise it and compare the forecast for the same starting token.')+(guidedDraw?'</details>':'');
- if (guidedDraw) { const extra = c.querySelector('details'); extra.append($('clear')); }
+ if (courseRoute(location.hash)) { setupSamplingLab(); return }
+ c.innerHTML='<label for="start">Starting token</label><select id="start">'+model.vocab.map(t=>'<option '+(prompt===t?'selected':'')+'>'+esc(t)+'</option>').join('')+'</select><label for="temp">Temperature · <span id="tval"></span></label><input id="temp" type="range" min=".2" max="2" step=".1" value="'+temp+'">'+button('draw','Sample a token')+button('clear','Restart sequence',true)+hint(model.epoch === 0 ? 'At epoch zero every token is equally likely. <a href="#train">Train for one epoch</a>, then return to Generate to sample from the learned scores.' : 'Try a low temperature, then raise it and compare the forecast for the same starting token.');
  $('start').onchange=e=>{prompt=e.target.value;sample=[];output()};$('temp').oninput=e=>{temp=+e.target.value;output()};$('clear').onclick=()=>{sample=[];output()};$('draw').onclick=()=>{if(!model.vocab.length)return;let r=Math.random();const p=forecast();let i=p.findIndex(v=>(r-=v)<=0);sample.push(model.vocab[i<0?p.length-1:i]);output()};
  }
  output();
@@ -118,23 +117,10 @@ function output(){
  if(stage===1){drawPairWalk();const pair=m.train[context];$('pairnum').textContent=pair?(context+1)+' of '+m.train.length:'0';out.innerHTML=pair?'<p class="meta">INPUT TOKEN</p>'+chip(m.vocab[pair[0]],pair[0])+'<p class="meta">NEXT-TOKEN TARGET</p>'+chip(m.vocab[pair[1]],pair[1])+'<p class="note">Training rewards the model for assigning more probability to “'+esc(m.vocab[pair[1]])+'” after “'+esc(m.vocab[pair[0]])+'”.</p>':'Add two tokens on the same line in Tokenize.';}
  if(stage===2){$('strength').textContent=lambda.toFixed(2);const last=m.history.at(-1),fmt=v=>v===null?'N/A':v.toFixed(3);
  out.innerHTML='<p class="meta">EPOCH '+m.epoch+' · LOSS IN NATS</p>'+chart()+'<span class="curvekey">━━ Practice &nbsp; '+fmt(last[0])+'</span><span class="curvekey">┄┄ Held-out &nbsp; '+fmt(last[1])+'</span><p class="note">Held-out text: “the moon glows” and “the sun rises”. Scoring '+m.valid.length+' of 4 pairs with known tokens.</p>'+(m.train.length?'':'<p>Add a line with at least two tokens to train.</p>');}
- if(stage===3){if(courseRoute(location.hash)) $('intro').textContent = model.epoch ? 'Your model has trained for '+model.epoch+' '+(model.epoch===1?'epoch':'epochs')+'. The bars show its next-token chances after “'+(sample.at(-1)||prompt)+'”.' : 'Your model is at epoch zero. Train it in Module 4 to bring its learned chances here.'; $('tval').textContent=temp.toFixed(1);if(!m.vocab.length){out.textContent='Add practice text in Tokenize to start.';return}
+ if(stage===3){$('tval').textContent=temp.toFixed(1);if(!m.vocab.length){out.textContent='Add practice text in Tokenize to start.';return}
  const ranked=forecast().map((p,i)=>[p,m.vocab[i]]).sort((a,b)=>b[0]-a[0]);
  out.innerHTML='<p class="generated">'+[prompt,...sample].map(esc).join(' ')+'</p><p class="meta">AFTER “'+esc(sample.at(-1)||prompt)+'” · EPOCH '+m.epoch+'</p>'+ranked.slice(0,6).map(([p,t])=>'<div class="pair"><span>'+esc(t)+'</span><span>'+(100*p).toFixed(1)+'%</span></div><div class="track"><i style="width:'+100*p+'%"></i></div>').join('')+(ranked.length>6?'<div class="meta">TOP 6 TOKENS SHOWN</div>':'');}
 }
-function drawArt(){
- const canvas=$('art'),w=canvas.clientWidth,h=canvas.clientHeight,dpr=devicePixelRatio||1;if(!w||!h)return;canvas.width=w*dpr;canvas.height=h*dpr;
- const g=canvas.getContext('2d');g.scale(dpr,dpr);const color=name=>getComputedStyle(document.documentElement).getPropertyValue(name).trim();
- // An engraved mesh narrows at the readout, with a single highlighted signal path.
- for(let k=0;k<46;k++){const angle=k/46*2*Math.PI;g.beginPath();
- for(let j=0;j<=160;j++){const t=j/160,phase=angle+t*6.4,spread=Math.sin(Math.PI*(t+.03)*.94)**.65;
- const x=w*(.035+.93*t)+Math.cos(phase)*w*.045*spread;
- const y=h*(.52+.24*Math.sin(t*6.3-.8)+.29*spread*Math.sin(phase)*(1+.24*Math.cos(t*9)));
- if(!j)g.moveTo(x,y);else g.lineTo(x,y);}
- g.strokeStyle=k===10||k===11?color('--eooo-primary'):color('--eooo-secondary');g.globalAlpha=k===10||k===11?1:.42;g.lineWidth=k===10?2.3:.85;g.stroke();}
- g.globalAlpha=1;
-}
-window.addEventListener('themechange', drawArt);
 function route(lab, guided) {
   const layers = lab === 'layers';
   $('experiments').dataset.guidedLab = guided ? lab : '';
@@ -158,7 +144,7 @@ function route(lab, guided) {
     $('intro').textContent = 'Both sentences end at “gate”. Keep that position selected as you change the earlier word.';
     $('openDecoder').hidden = $('openTrace').hidden = true;
   }
-  if (layers && guided) $('trace').querySelector('.fullModel').open = true;
+  if (layers && guided) renderContextComparison($('trace'));
   else if (layers) $('openDecoder').click();
 }
 const params = new URLSearchParams(location.search);
@@ -175,6 +161,7 @@ if (Number.isInteger(returnCheck) && returnCheck >= 1 && returnCheck <= 3) {
 $('guidedTask').tabIndex = -1;
 let lastRoute = null;
 function showView() {
+  clearOutsideLab();
   const hash = location.hash;
   const guided = courseRoute(hash);
   const slug = hash.slice(1);
@@ -229,8 +216,9 @@ function showView() {
       $('experiments').scrollIntoView({ behavior: 'instant' });
     }
   }
+  setClassroomRoute(guided);
   lastRoute = guided?.module.slug ?? (home ? 'home' : 'bench');
 }
 window.addEventListener('hashchange', showView);
-new ResizeObserver(drawArt).observe($('art'));
+setupHomePrediction();
 showView();

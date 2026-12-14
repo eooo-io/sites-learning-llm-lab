@@ -45,6 +45,8 @@ el('settings').onsubmit=e=>{
       el('decision').textContent='Reserved test loss: '+fmt(d.testLoss)+' nats on '+d.testTokens+' next-token targets from four unseen sentences. Your recorded decision: '+d.reason;
       if(finalMode)gradeFinal(d);
       else el('nextChallenge').hidden=false;
+      const saved=saveKeptCheckpoint(checkpointFromReport(report));
+      el('keptStatus').textContent=saved?'Your selected weights are saved in this browser for the post-training lab.':'Browser storage is unavailable. Download this run and open it in the post-training lab.';
       el('generation').hidden=false;
     }else if(data.type==='sample')el('sampleText').textContent=data.text;
     else if(data.type==='error')failed(data.message);
